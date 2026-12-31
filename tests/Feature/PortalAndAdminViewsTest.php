@@ -29,6 +29,9 @@ class PortalAndAdminViewsTest extends TestCase
         $response->assertDontSee('Dízimos, Ofertas e Missões');
         $response->assertDontSee('Artigos.');
         $response->assertDontSee('Próximos Eventos');
+        $response->assertSee('https://kltecnologia.com', false);
+        $response->assertSee('target="_blank"', false);
+        $response->assertSee('KL Tecnologia');
     }
 
     public function test_portal_public_pages_render_correctly_with_published_content(): void

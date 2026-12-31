@@ -374,9 +374,17 @@
         </div>
 
         <div class="border-t border-white/10">
-            <div class="mx-auto max-w-6xl px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
+            <div class="mx-auto max-w-6xl px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left text-xs text-slate-400">
                 <p>&copy; {{ date('Y') }} {{ $siteSettings['site_full_name'] ?? 'Igreja Evangélica Assembleia de Deus em Teotônio Vilela – AL' }}. Todos os direitos reservados.</p>
-                <p>Teotônio Vilela &middot; Alagoas</p>
+                <p class="shrink-0">
+                    Desenvolvido por
+                    <a
+                        href="https://kltecnologia.com"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="font-medium text-slate-200 hover:text-white hover:underline underline-offset-4 decoration-gold-500/80 transition-colors"
+                    >KL Tecnologia</a>
+                </p>
             </div>
         </div>
     </footer>
