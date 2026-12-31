@@ -8,9 +8,12 @@ use App\Enums\BannerPosition;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\BannerRequest;
 use App\Models\Banner;
+use App\Models\Post;
 use App\Services\AuditLogService;
 use App\Services\BannerLinkOptionsService;
+use App\Services\HomeDataService;
 use App\Services\ImageOptimizationService;
+use App\Support\PortalCache;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -23,6 +26,7 @@ class BannerController extends Controller
         private readonly ImageOptimizationService $imageOptimizer,
         private readonly AuditLogService $auditLogService,
         private readonly BannerLinkOptionsService $linkOptionsService,
+        private readonly HomeDataService $homeDataService,
     ) {}
 
     public function linkOptions(Request $request): JsonResponse
@@ -42,7 +46,30 @@ class BannerController extends Controller
 
         return view('admin.banners.index', [
             'banners' => Banner::query()->orderBy('position')->orderBy('display_order')->paginate(20),
+            'heroPosts' => $this->homeDataService->getHeroPosts(),
         ]);
+    }
+
+    public function removeHeroPost(Request $request, Post $post): RedirectResponse
+    {
+        Gate::authorize('viewAny', Banner::class);
+        Gate::authorize('update', $post);
+
+        if ($post->is_hero) {
+            $post->update(['is_hero' => false]);
+            PortalCache::forgetHome();
+
+            $this->auditLogService->record(
+                $request->user(),
+                'post.removed_from_hero',
+                "Removeu '{$post->title}' dos destaques do Hero Slider.",
+                $post,
+            );
+        }
+
+        return redirect()
+            ->route('admin.banners.index')
+            ->with('status', 'Publicação removida do destaque principal da página inicial.');
     }
 
     public function create(): View

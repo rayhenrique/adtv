@@ -2,6 +2,22 @@
 
 Todas as alterações relevantes do **Portal Institucional e CMS AD Teotônio Vilela** são documentadas neste arquivo seguindo o formato [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o versionamento [SemVer 2.0.0](https://semver.org/lang/pt-BR/).
 
+## [1.3.0] - 2026-12-31
+
+### Adicionado
+- Contador de visitas nativo do Laravel: migration `daily_visits`, model `DailyVisit`, serviço `VisitTrackerService` e middleware `TrackPortalVisit` registrado apenas nas rotas públicas do portal (ignorando `/admin*`, bots/crawlers, AJAX/JSON, métodos não-GET e recarregamentos repetidos em janela de 30 minutos via Cache).
+- Contagem deduplicada de visualizações individuais em `posts.views_count` ao abrir publicações via `VisitTrackerService::recordPostView()`.
+- Cards de **Visitas do Portal** (Hoje, Últimos 7 dias, Últimos 30 dias e Total acumulado) e bloco com o Top 5 de páginas/publicações mais acessadas no `DashboardController` e `resources/views/admin/dashboard.blade.php`.
+- Seção **Publicações em Destaque no Hero Slider** em `/admin/banners` (`BannerController@index`) usando o mesmo critério do `HomeDataService::getHeroPosts()`, com rota `PATCH /admin/banners/hero-posts/{post}/remover` protegida por policies (`BannerPolicy` + `PostPolicy`), invalidação de cache da Home e registro em `audit_logs`.
+
+### Alterado
+- Unificação canônica de Missões em `/missoes`: `/noticias/categoria/missoes` redireciona permanentemente (`301`) para `/missoes`; escopo `Post::scopeForMissions()` aplicado em `/missoes`, `/missoes/{slug}` e no bloco de Missões da Home (`HomeDataService`) reunindo sem duplicatas `PostType::Mission` e categoria `missoes`.
+- Links internos do menu (`layouts/portal.blade.php`), breadcrumbs (`portal/posts/show.blade.php`) e atalhos de busca de banners (`BannerLinkOptionsService`) ajustados para apontar diretamente para `/missoes`.
+- Central de Ajuda (`AdminHelpGuide`) atualizada para documentar Visitas do Portal, Missões unificadas e gestão de destaques do Hero em Banners.
+
+### Corrigido
+- Busca de conteúdo interno nos Banners (`resources/views/admin/banners/_link-picker.blade.php`): corrigida leitura incorreta de `this.$el.dataset.endpoint` no Alpine.js v3 (que resolvia para `<input>` gerando `/undefined`), alterado endpoint para rota relativa `route('admin.banners.link-options', [], false)` com `credentials: 'same-origin'`, `AbortController`, validação de `Content-Type` JSON e exibição real de erros HTTP/rede em vez de falso estado vazio.
+
 ## [1.2.0] - 2026-12-31
 
 ### Adicionado

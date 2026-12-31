@@ -37,8 +37,15 @@
         <x-ui.icon name="chevron-right" class="h-3 w-3" />
         <a href="{{ route($indexRoute) }}" class="hover:text-brand-900 transition-colors">{{ $postType->pluralLabel() }}</a>
         @if ($post->category)
-            <x-ui.icon name="chevron-right" class="h-3 w-3" />
-            <a href="{{ route('portal.news.category', $post->category->slug) }}" class="hover:text-brand-900 transition-colors">{{ $post->category->name }}</a>
+            @if ($post->category->slug === 'missoes')
+                @if ($postType->value !== 'mission')
+                    <x-ui.icon name="chevron-right" class="h-3 w-3" />
+                    <a href="{{ route('portal.missions.index') }}" class="hover:text-brand-900 transition-colors">{{ $post->category->name }}</a>
+                @endif
+            @else
+                <x-ui.icon name="chevron-right" class="h-3 w-3" />
+                <a href="{{ route('portal.news.category', $post->category->slug) }}" class="hover:text-brand-900 transition-colors">{{ $post->category->name }}</a>
+            @endif
         @endif
     </nav>
 

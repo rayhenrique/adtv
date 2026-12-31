@@ -3,9 +3,26 @@
 declare(strict_types=1);
 
 return [
-    'current' => '1.2.0',
+    'current' => '1.3.0',
 
     'releases' => [
+        [
+            'version' => '1.3.0',
+            'date' => '2026-12-31',
+            'title' => 'Contador de Visitas no Painel, Missões Unificadas e Controle do Topo em Banners',
+            'summary' => 'Agora é possível acompanhar os acessos do portal direto no Dashboard, gerenciar todas as publicações em destaque no topo na própria tela de Banners e navegar em uma página única de Missões.',
+            'added' => [
+                'Painel de "Visitas do Portal" no Dashboard com contadores de Hoje, Últimos 7 dias, Últimos 30 dias, Total acumulado e ranking das 5 páginas e publicações mais acessadas.',
+                'Nova seção "Publicações em Destaque no Hero Slider" na tela de Banners, mostrando todas as matérias exibidas no topo do site com atalhos para editar ou remover do destaque em um clique.',
+            ],
+            'changed' => [
+                'Página de Missões unificada em um único endereço oficial: todas as publicações do tipo Missões ou da categoria Missões aparecem juntas, sem repetições, tanto na página de Missões quanto na página inicial.',
+                'Manual da Central de Ajuda atualizado com orientações sobre o contador de visitas, a página unificada de Missões e o controle de destaques em Banners.',
+            ],
+            'fixed' => [
+                'Corrigida a busca rápida de conteúdos internos ao criar ou editar Banners, carregando imediatamente os atalhos e publicações recentes ao clicar no campo e exibindo aviso claro caso ocorra falha de conexão.',
+            ],
+        ],
         [
             'version' => '1.2.0',
             'date' => '2026-12-31',

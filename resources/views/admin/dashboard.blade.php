@@ -133,6 +133,99 @@
             </div>
         </div>
 
+        {{-- Visitas do Portal --}}
+        @if (is_array($visitStats))
+            <section class="space-y-3.5">
+                <div class="flex flex-wrap items-baseline justify-between gap-2">
+                    <div>
+                        <h3 class="font-display text-sm font-bold text-ink-900">Visitas do Portal</h3>
+                        <p class="text-xs text-ink-600">Acessos contabilizados no portal público (desconsiderando recarregamentos seguidos e robôs).</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+                    <div class="rounded-lg border border-brand-900/15 bg-white p-4 relative overflow-hidden">
+                        <div class="absolute inset-x-0 top-0 h-[2px] bg-gold-500" aria-hidden="true"></div>
+                        <div class="flex items-center justify-between text-brand-900">
+                            <span class="text-[11px] font-semibold uppercase tracking-wider">Hoje</span>
+                            <x-ui.icon name="eye" class="h-4 w-4 text-gold-600" />
+                        </div>
+                        <p class="mt-2 font-display text-2xl font-extrabold text-brand-900">
+                            {{ number_format((int) ($visitStats['today'] ?? 0), 0, ',', '.') }}
+                        </p>
+                    </div>
+
+                    <div class="rounded-lg border border-slate-200 bg-white p-4">
+                        <div class="flex items-center justify-between text-ink-400">
+                            <span class="text-[11px] font-semibold uppercase tracking-wider">Últimos 7 dias</span>
+                            <x-ui.icon name="trending-up" class="h-4 w-4" />
+                        </div>
+                        <p class="mt-2 font-display text-2xl font-extrabold text-ink-900">
+                            {{ number_format((int) ($visitStats['last_7_days'] ?? 0), 0, ',', '.') }}
+                        </p>
+                    </div>
+
+                    <div class="rounded-lg border border-slate-200 bg-white p-4">
+                        <div class="flex items-center justify-between text-ink-400">
+                            <span class="text-[11px] font-semibold uppercase tracking-wider">Últimos 30 dias</span>
+                            <x-ui.icon name="calendar" class="h-4 w-4" />
+                        </div>
+                        <p class="mt-2 font-display text-2xl font-extrabold text-ink-900">
+                            {{ number_format((int) ($visitStats['last_30_days'] ?? 0), 0, ',', '.') }}
+                        </p>
+                    </div>
+
+                    <div class="rounded-lg border border-slate-200 bg-white p-4">
+                        <div class="flex items-center justify-between text-ink-400">
+                            <span class="text-[11px] font-semibold uppercase tracking-wider">Total acumulado</span>
+                            <x-ui.icon name="bar-chart" class="h-4 w-4" />
+                        </div>
+                        <p class="mt-2 font-display text-2xl font-extrabold text-ink-900">
+                            {{ number_format((int) ($visitStats['total'] ?? 0), 0, ',', '.') }}
+                        </p>
+                    </div>
+                </div>
+
+                @if (! empty($visitStats['top_pages']))
+                    <div class="rounded-lg border border-slate-200 bg-white overflow-hidden">
+                        <div class="flex items-center justify-between border-b border-slate-200 bg-slate-50/80 px-4 py-2.5">
+                            <h4 class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Páginas e publicações mais acessadas</h4>
+                            <span class="text-[11px] font-medium text-ink-400">Top 5 acumulado</span>
+                        </div>
+                        <ul class="divide-y divide-slate-100">
+                            @foreach ($visitStats['top_pages'] as $index => $pageItem)
+                                <li class="flex items-center justify-between gap-3 px-4 py-2.5 hover:bg-slate-50/70 transition-colors">
+                                    <div class="flex min-w-0 items-center gap-3">
+                                        <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-brand-50 font-display text-xs font-bold text-brand-900">
+                                            {{ $index + 1 }}
+                                        </span>
+                                        <div class="min-w-0">
+                                            <a
+                                                href="{{ $pageItem['url'] }}"
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                class="block truncate text-sm font-medium text-ink-900 hover:text-brand-900 hover:underline"
+                                            >
+                                                {{ $pageItem['label'] }}
+                                            </a>
+                                            <div class="flex items-center gap-2 text-[11px] text-ink-400">
+                                                <span class="font-semibold text-ink-600">{{ $pageItem['section'] }}</span>
+                                                <span aria-hidden="true">&middot;</span>
+                                                <span class="truncate">{{ $pageItem['path'] }}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <span class="shrink-0 rounded-md border border-slate-200 bg-surface-subtle px-2 py-0.5 text-xs font-semibold text-ink-900">
+                                        {{ number_format((int) $pageItem['hits'], 0, ',', '.') }} {{ $pageItem['hits'] === 1 ? 'visita' : 'visitas' }}
+                                    </span>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+            </section>
+        @endif
+
         <div class="space-y-3">
             <div class="flex items-center justify-between">
                 <h3 class="font-display text-sm font-bold text-ink-900">Aguardando Revisão Editorial</h3>

@@ -20,13 +20,13 @@ class BannerLinkOptionsService
     {
         $query = trim($rawQuery);
         $hasSearch = $query !== '';
-        $normalizedQuery = Str::lower($query);
+        $normalizedQuery = Str::ascii(Str::lower($query));
 
         $shortcuts = array_values(array_filter(
             $this->portalShortcuts(),
             static fn (array $item): bool => ! $hasSearch
-                || Str::contains(Str::lower($item['title']), $normalizedQuery)
-                || Str::contains(Str::lower($item['label']), $normalizedQuery),
+                || Str::contains(Str::ascii(Str::lower($item['title'])), $normalizedQuery)
+                || Str::contains(Str::ascii(Str::lower($item['label'])), $normalizedQuery),
         ));
 
         $posts = Post::query()
@@ -122,6 +122,12 @@ class BannerLinkOptionsService
             [
                 'type' => 'shortcut',
                 'label' => 'Atalho',
+                'title' => 'Missões',
+                'url' => route('portal.missions.index'),
+            ],
+            [
+                'type' => 'shortcut',
+                'label' => 'Atalho',
                 'title' => 'Eventos',
                 'url' => route('portal.events.index'),
             ],
@@ -130,6 +136,12 @@ class BannerLinkOptionsService
                 'label' => 'Atalho',
                 'title' => 'TV AD',
                 'url' => route('portal.videos.index'),
+            ],
+            [
+                'type' => 'shortcut',
+                'label' => 'Atalho',
+                'title' => 'Artigos',
+                'url' => route('portal.articles.index'),
             ],
             [
                 'type' => 'shortcut',

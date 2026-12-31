@@ -13,11 +13,16 @@ use App\Models\Event;
 use App\Models\Post;
 use App\Models\User;
 use App\Models\Video;
+use App\Services\VisitTrackerService;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
+    public function __construct(
+        private readonly VisitTrackerService $visitTracker,
+    ) {}
+
     public function __invoke(Request $request): View
     {
         /** @var User $user */
@@ -41,6 +46,7 @@ class DashboardController extends Controller
             return view('admin.dashboard', [
                 'user' => $user,
                 'stats' => $stats,
+                'visitStats' => null,
                 'myPosts' => $myPosts,
                 'pendingPosts' => collect(),
             ]);
@@ -65,6 +71,7 @@ class DashboardController extends Controller
         return view('admin.dashboard', [
             'user' => $user,
             'stats' => $stats,
+            'visitStats' => $this->visitTracker->getDashboardSummary(),
             'myPosts' => collect(),
             'pendingPosts' => $pendingPosts,
         ]);

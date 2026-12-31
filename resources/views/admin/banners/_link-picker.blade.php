@@ -1,39 +1,81 @@
 @php
     $initialLinkUrl = old('link_url', $initialUrl ?? '');
+    $linkOptionsEndpoint = route('admin.banners.link-options', [], false);
 @endphp
 
 <div
-    data-endpoint="{{ route('admin.banners.link-options') }}"
+    data-endpoint="{{ $linkOptionsEndpoint }}"
     x-data="{
+        endpoint: @js($linkOptionsEndpoint),
         linkUrl: @js($initialLinkUrl),
         query: '',
         items: [],
         open: false,
         loading: false,
         loaded: false,
+        errorMessage: '',
+        abortController: null,
         selectedItem: null,
         async fetchOptions() {
+            if (this.abortController) {
+                this.abortController.abort();
+            }
+            this.abortController = new AbortController();
             this.loading = true;
+            this.errorMessage = '';
+
             try {
-                const url = new URL(this.$el.dataset.endpoint, window.location.origin);
+                const url = new URL(this.endpoint, window.location.origin);
                 if (this.query.trim() !== '') {
                     url.searchParams.set('q', this.query.trim());
                 }
+
                 const response = await fetch(url.toString(), {
-                    headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                    method: 'GET',
+                    credentials: 'same-origin',
+                    signal: this.abortController.signal,
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
+                    },
                 });
-                if (response.ok) {
-                    const data = await response.json();
-                    this.items = Array.isArray(data.items) ? data.items : [];
-                    this.loaded = true;
+
+                const contentType = response.headers.get('content-type') || '';
+
+                if (!response.ok) {
+                    if (response.status === 401 || response.status === 419) {
+                        this.errorMessage = 'Sua sessão expirou. Recarregue a página para continuar buscando.';
+                    } else if (response.status === 403) {
+                        this.errorMessage = 'Você não tem permissão para consultar os conteúdos do site.';
+                    } else {
+                        this.errorMessage = 'Não foi possível carregar os conteúdos do site agora. Tente novamente.';
+                    }
+                    this.items = [];
+                    return;
                 }
+
+                if (!contentType.includes('application/json')) {
+                    this.errorMessage = 'Resposta inesperada ao carregar os conteúdos do site. Recarregue a página e tente novamente.';
+                    this.items = [];
+                    return;
+                }
+
+                const data = await response.json();
+                this.items = Array.isArray(data.items) ? data.items : [];
+                this.loaded = true;
+            } catch (error) {
+                if (error && error.name === 'AbortError') {
+                    return;
+                }
+                this.items = [];
+                this.errorMessage = 'Erro de conexão ao buscar conteúdos do site. Verifique sua internet e tente novamente.';
             } finally {
                 this.loading = false;
             }
         },
         openPicker() {
             this.open = true;
-            if (!this.loaded) {
+            if (!this.loaded || this.errorMessage !== '') {
                 this.fetchOptions();
             }
         },
@@ -97,11 +139,24 @@
                     <p class="px-3 py-2.5 text-xs text-ink-400">Buscando conteúdos do portal...</p>
                 </template>
 
-                <template x-if="!loading && items.length === 0">
+                <template x-if="!loading && errorMessage !== ''">
+                    <div class="flex items-center justify-between gap-3 px-3 py-2.5 text-xs text-[#B91C1C] bg-[#FEF2F2]">
+                        <span x-text="errorMessage"></span>
+                        <button
+                            type="button"
+                            @click="fetchOptions()"
+                            class="shrink-0 font-semibold underline hover:opacity-80 cursor-pointer"
+                        >
+                            Tentar novamente
+                        </button>
+                    </div>
+                </template>
+
+                <template x-if="!loading && errorMessage === '' && items.length === 0">
                     <p class="px-3 py-2.5 text-xs text-ink-400">Nenhum conteúdo publicado encontrado para essa busca.</p>
                 </template>
 
-                <template x-if="!loading && items.length > 0">
+                <template x-if="!loading && errorMessage === '' && items.length > 0">
                     <ul class="divide-y divide-slate-100">
                         <template x-for="item in items" :key="item.type + ':' + item.url">
                             <li>

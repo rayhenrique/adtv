@@ -79,6 +79,7 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
 
         // Módulos Exclusivos do Admin
         Route::get('banners/link-options', [BannerController::class, 'linkOptions'])->name('banners.link-options');
+        Route::patch('banners/hero-posts/{post}/remover', [BannerController::class, 'removeHeroPost'])->name('banners.hero-posts.remove');
         Route::resource('banners', BannerController::class)->except(['show']);
 
         Route::resource('contas', DonationAccountController::class)

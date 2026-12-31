@@ -331,7 +331,7 @@ class PortalAndAdminViewsTest extends TestCase
                 ->get($formUrl)
                 ->assertOk()
                 ->assertSee('Ou escolher conteúdo do site')
-                ->assertSee(route('admin.banners.link-options'), false);
+                ->assertSee(route('admin.banners.link-options', [], false), false);
         }
 
         // Endpoint bloqueado para Editor e Correspondente

@@ -17,11 +17,26 @@ use App\Models\Post;
 use App\Models\SiteSetting;
 use App\Models\Video;
 use App\Support\PortalCache;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Cache;
 
 class HomeDataService
 {
+    public const HERO_POSTS_LIMIT = 5;
+
     private const TTL_SECONDS = 900;
+
+    /**
+     * @return Collection<int, Post>
+     */
+    public function getHeroPosts(): Collection
+    {
+        return Post::query()
+            ->with(['category:id,name,slug'])
+            ->hero()
+            ->limit(self::HERO_POSTS_LIMIT)
+            ->get();
+    }
 
     /**
      * @return array<string, mixed>
@@ -36,11 +51,7 @@ class HomeDataService
                 ->limit(6)
                 ->get();
 
-            $heroPosts = Post::query()
-                ->with(['category:id,name,slug'])
-                ->hero()
-                ->limit(5)
-                ->get();
+            $heroPosts = $this->getHeroPosts();
 
             $latestNews = Post::query()
                 ->with(['category:id,name,slug', 'congregation:id,name,slug'])
@@ -74,7 +85,10 @@ class HomeDataService
             $missions = ($settings['home_show_missions'] ?? true)
                 ? Post::query()
                     ->with(['category:id,name,slug'])
-                    ->forHome(PostType::Mission)
+                    ->published()
+                    ->forMissions()
+                    ->orderByDesc('is_featured')
+                    ->orderByDesc('published_at')
                     ->limit(2)
                     ->get()
                 : collect();

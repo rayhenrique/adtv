@@ -8,11 +8,18 @@ use App\Enums\PostType;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Post;
+use App\Services\VisitTrackerService;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class PostController extends Controller
 {
+    public function __construct(
+        private readonly VisitTrackerService $visitTracker,
+    ) {}
+
     public function index(Request $request, string $type = 'news'): View
     {
         $postType = PostType::from($type);
@@ -20,7 +27,11 @@ class PostController extends Controller
         $posts = Post::query()
             ->with(['category:id,name,slug', 'congregation:id,name,slug', 'author:id,name,slug,role_title,photo_path'])
             ->published()
-            ->ofType($postType)
+            ->when(
+                $postType === PostType::Mission,
+                fn ($query) => $query->forMissions(),
+                fn ($query) => $query->ofType($postType),
+            )
             ->orderByDesc('published_at')
             ->paginate(12)
             ->withQueryString();
@@ -32,8 +43,12 @@ class PostController extends Controller
         ]);
     }
 
-    public function byCategory(string $slug): View
+    public function byCategory(string $slug): View|RedirectResponse
     {
+        if (Str::lower($slug) === 'missoes') {
+            return redirect()->route('portal.missions.index', [], 301);
+        }
+
         $category = Category::query()
             ->active()
             ->where('slug', $slug)
@@ -54,25 +69,36 @@ class PostController extends Controller
         ]);
     }
 
-    public function show(string $slug, string $type = 'news'): View
+    public function show(Request $request, string $slug, string $type = 'news'): View
     {
         $postType = PostType::from($type);
 
         $post = Post::query()
             ->with(['category:id,name,slug', 'congregation:id,name,slug', 'author:id,name,slug,role_title,photo_path', 'images'])
             ->published()
-            ->ofType($postType)
+            ->when(
+                $postType === PostType::Mission,
+                fn ($query) => $query->forMissions(),
+                fn ($query) => $query->ofType($postType),
+            )
             ->where('slug', $slug)
             ->firstOrFail();
 
-        $post->increment('views_count');
+        $this->visitTracker->recordPostView($request, $post);
 
         $relatedPosts = Post::query()
             ->with(['category:id,name,slug'])
             ->published()
-            ->ofType($postType)
+            ->when(
+                $postType === PostType::Mission,
+                fn ($query) => $query->forMissions(),
+                fn ($query) => $query->ofType($postType),
+            )
             ->whereKeyNot($post->getKey())
-            ->when($post->category_id !== null, fn ($q) => $q->where('category_id', $post->category_id))
+            ->when(
+                $postType !== PostType::Mission && $post->category_id !== null,
+                fn ($q) => $q->where('category_id', $post->category_id),
+            )
             ->orderByDesc('published_at')
             ->limit(4)
             ->get();

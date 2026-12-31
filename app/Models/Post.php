@@ -110,6 +110,14 @@ class Post extends Model
         return $query->where('type', $type);
     }
 
+    public function scopeForMissions(Builder $query): Builder
+    {
+        return $query->where(function (Builder $q): void {
+            $q->where('type', PostType::Mission)
+                ->orWhereHas('category', fn (Builder $categoryQuery): Builder => $categoryQuery->where('slug', 'missoes'));
+        });
+    }
+
     public function scopePendingReview(Builder $query): Builder
     {
         return $query->where('status', PostStatus::PendingReview);

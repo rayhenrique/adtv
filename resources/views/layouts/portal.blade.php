@@ -173,7 +173,8 @@
                             @if ($menuCategories->isNotEmpty())
                                 <div class="my-1 border-t border-slate-100"></div>
                                 @foreach ($menuCategories as $cat)
-                                    <a href="{{ route('portal.news.category', $cat->slug) }}" class="block px-4 py-1.5 text-[13px] font-medium text-ink-600 hover:bg-surface-subtle hover:text-brand-900">
+                                    @php($catUrl = $cat->slug === 'missoes' ? route('portal.missions.index') : route('portal.news.category', $cat->slug))
+                                    <a href="{{ $catUrl }}" class="block px-4 py-1.5 text-[13px] font-medium text-ink-600 hover:bg-surface-subtle hover:text-brand-900">
                                         {{ $cat->name }}
                                     </a>
                                 @endforeach
@@ -326,8 +327,9 @@
                                             Últimas Notícias
                                         </a>
                                         @foreach ($menuCategories as $cat)
+                                            @php($catUrl = $cat->slug === 'missoes' ? route('portal.missions.index') : route('portal.news.category', $cat->slug))
                                             <a
-                                                href="{{ route('portal.news.category', $cat->slug) }}"
+                                                href="{{ $catUrl }}"
                                                 @click="mobileMenuOpen = false"
                                                 class="flex min-h-9 items-center rounded-md px-2.5 text-[13px] text-ink-600 hover:bg-surface-subtle hover:text-brand-900 transition-colors"
                                             >
