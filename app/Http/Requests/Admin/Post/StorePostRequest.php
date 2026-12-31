@@ -8,6 +8,7 @@ use App\Enums\PostStatus;
 use App\Enums\PostType;
 use App\Models\Post;
 use App\Models\User;
+use App\Services\PostWorkflowService;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -51,7 +52,7 @@ class StorePostRequest extends FormRequest
             'content' => ['required', 'string'],
             'cover_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,gif', 'max:5120'],
             'cover_caption' => ['nullable', 'string', 'max:255'],
-            'gallery_images' => ['nullable', 'array', 'max:20'],
+            'gallery_images' => ['nullable', 'array', 'max:'.PostWorkflowService::MAX_GALLERY_IMAGES],
             'gallery_images.*' => ['image', 'mimes:jpg,jpeg,png,webp,gif', 'max:5120'],
             'category_id' => ['nullable', 'integer', 'exists:categories,id'],
             'congregation_id' => ['nullable', 'integer', 'exists:congregations,id'],
@@ -78,6 +79,7 @@ class StorePostRequest extends FormRequest
             'content.required' => 'Informe o conteúdo da publicação.',
             'cover_image.image' => 'A imagem de capa deve ser um arquivo de imagem válido.',
             'cover_image.max' => 'A imagem de capa não pode ultrapassar 5 MB.',
+            'gallery_images.max' => 'Você pode enviar no máximo 10 fotos por postagem.',
             'gallery_images.*.image' => 'Todos os arquivos da galeria devem ser imagens válidas.',
             'gallery_images.*.max' => 'Cada imagem da galeria não pode ultrapassar 5 MB.',
             'status.in' => 'Status editorial não permitido para o seu perfil.',

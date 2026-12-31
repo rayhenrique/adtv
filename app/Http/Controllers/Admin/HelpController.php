@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Support\AdminHelpGuide;
 use App\Support\ReleaseNotes;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -20,7 +21,10 @@ class HelpController extends Controller
         $user = $request->user();
 
         $requestedTab = (string) $request->query('tab', '');
-        $validTabs = ['correspondente', 'editor', 'admin', 'changelog'];
+        $validTabs = ['correspondente', 'editor', 'admin', 'novidades'];
+        if ($requestedTab === 'changelog') {
+            $requestedTab = 'novidades';
+        }
 
         $defaultTab = in_array($requestedTab, $validTabs, true)
             ? $requestedTab
@@ -32,6 +36,9 @@ class HelpController extends Controller
             'currentVersion' => ReleaseNotes::currentVersion(),
             'currentRelease' => ReleaseNotes::currentRelease(),
             'releases' => ReleaseNotes::all(),
+            'guideRoles' => AdminHelpGuide::roles(),
+            'permissionMatrix' => AdminHelpGuide::permissionMatrix(),
+            'guideModules' => AdminHelpGuide::modules(),
         ]);
     }
 

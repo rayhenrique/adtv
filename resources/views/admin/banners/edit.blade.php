@@ -23,10 +23,7 @@
         </div>
         <x-ui.input label="Título" name="title" :value="$banner->title" required />
         <x-ui.input label="Subtítulo (Hero)" name="subtitle" :value="$banner->subtitle" />
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <x-ui.input label="Link de Destino" name="link_url" type="url" :value="$banner->link_url" />
-            <x-ui.input label="Texto do Botão" name="button_label" :value="$banner->button_label" />
-        </div>
+        @include('admin.banners._link-picker', ['initialUrl' => $banner->link_url, 'initialButtonLabel' => $banner->button_label])
     </div>
 
     <div class="lg:col-span-4 space-y-5">

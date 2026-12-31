@@ -17,6 +17,8 @@ use InvalidArgumentException;
 
 class PostWorkflowService
 {
+    public const MAX_GALLERY_IMAGES = 10;
+
     public function __construct(
         private readonly HtmlSanitizerService $htmlSanitizer,
         private readonly ImageOptimizationService $imageOptimizer,

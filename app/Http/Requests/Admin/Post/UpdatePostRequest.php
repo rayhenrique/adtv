@@ -8,8 +8,10 @@ use App\Enums\PostStatus;
 use App\Enums\PostType;
 use App\Models\Post;
 use App\Models\User;
+use App\Services\PostWorkflowService;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class UpdatePostRequest extends FormRequest
 {
@@ -50,7 +52,7 @@ class UpdatePostRequest extends FormRequest
             'content' => ['required', 'string'],
             'cover_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,gif', 'max:5120'],
             'cover_caption' => ['nullable', 'string', 'max:255'],
-            'gallery_images' => ['nullable', 'array', 'max:20'],
+            'gallery_images' => ['nullable', 'array', 'max:'.PostWorkflowService::MAX_GALLERY_IMAGES],
             'gallery_images.*' => ['image', 'mimes:jpg,jpeg,png,webp,gif', 'max:5120'],
             'remove_image_ids' => ['nullable', 'array'],
             'remove_image_ids.*' => ['integer'],
@@ -62,6 +64,56 @@ class UpdatePostRequest extends FormRequest
             'published_at' => $isReviewer ? ['nullable', 'date'] : ['prohibited'],
             'is_hero' => $isReviewer ? ['nullable', 'boolean'] : ['prohibited'],
             'is_featured' => $isReviewer ? ['nullable', 'boolean'] : ['prohibited'],
+        ];
+    }
+
+    /**
+     * @return list<callable(Validator): void>
+     */
+    public function after(): array
+    {
+        return [
+            function (Validator $validator): void {
+                if ($validator->errors()->has('gallery_images')) {
+                    return;
+                }
+
+                /** @var Post|null $post */
+                $post = $this->route('post');
+                if ($post === null) {
+                    return;
+                }
+
+                $newFiles = $this->file('gallery_images', []);
+                $newCount = is_array($newFiles) ? count($newFiles) : 0;
+
+                if ($newCount === 0) {
+                    return;
+                }
+
+                $existingCount = $post->images()->count();
+                $removeIds = array_values(array_unique(array_map(
+                    static fn (mixed $id): int => (int) $id,
+                    (array) $this->input('remove_image_ids', []),
+                )));
+
+                $removableCount = $removeIds !== []
+                    ? $post->images()->whereIn('id', $removeIds)->count()
+                    : 0;
+
+                $remainingCount = max(0, $existingCount - $removableCount);
+                $maxPhotos = PostWorkflowService::MAX_GALLERY_IMAGES;
+
+                if ($remainingCount + $newCount > $maxPhotos) {
+                    $availableSlots = max(0, $maxPhotos - $remainingCount);
+
+                    $message = $availableSlots === 0
+                        ? 'Você pode enviar no máximo 10 fotos por postagem. Remova fotos existentes antes de adicionar novas.'
+                        : "Você pode enviar no máximo 10 fotos por postagem. Restam {$availableSlots} vaga(s) disponível(is) na galeria.";
+
+                    $validator->errors()->add('gallery_images', $message);
+                }
+            },
         ];
     }
 
@@ -78,6 +130,9 @@ class UpdatePostRequest extends FormRequest
             'content.required' => 'Informe o conteúdo da publicação.',
             'cover_image.image' => 'A imagem de capa deve ser uma imagem válida.',
             'cover_image.max' => 'A imagem de capa não pode ultrapassar 5 MB.',
+            'gallery_images.max' => 'Você pode enviar no máximo 10 fotos por postagem.',
+            'gallery_images.*.image' => 'Todos os arquivos da galeria devem ser imagens válidas.',
+            'gallery_images.*.max' => 'Cada imagem da galeria não pode ultrapassar 5 MB.',
             'status.in' => 'Status editorial não permitido para o seu perfil.',
             'published_at.prohibited' => 'Seu perfil não pode definir data de publicação diretamente.',
             'is_hero.prohibited' => 'Seu perfil não pode destacar publicações no Hero.',

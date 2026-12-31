@@ -3,9 +3,26 @@
 declare(strict_types=1);
 
 return [
-    'current' => '1.0.0',
+    'current' => '1.1.0',
 
     'releases' => [
+        [
+            'version' => '1.1.0',
+            'date' => '2026-12-31',
+            'title' => 'Galeria Organizada, Busca de Links em Banners e Manual Completo',
+            'summary' => 'Novas facilidades no painel administrativo para agilizar a criação de banners, padronizar artes de eventos, organizar galerias de fotos e orientar cada perfil da equipe.',
+            'added' => [
+                'Busca rápida de conteúdo interno ao criar ou editar Banners: agora é possível pesquisar e selecionar diretamente Notícias, Eventos, Artigos, Páginas, Congregações e atalhos do portal sem precisar copiar endereços manualmente.',
+                'Guia de medidas recomendadas para a arte e o cartaz diretamente no cadastro e edição de Eventos.',
+                'Manual completo no Guia do Administrador dentro da Central de Ajuda, com tabela comparativa de perfis e passo a passo detalhado de todos os 15 módulos do painel.',
+            ],
+            'changed' => [
+                'Galeria de Fotos das postagens limitada a até 10 fotos por publicação, com contador em tempo real de vagas disponíveis e aviso imediato ao selecionar mais fotos que o permitido.',
+            ],
+            'fixed' => [
+                'Correção na exibição e altura do menu lateral na versão para celular do portal público.',
+            ],
+        ],
         [
             'version' => '1.0.0',
             'date' => '2026-12-31',

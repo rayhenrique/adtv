@@ -31,10 +31,17 @@
                 </select>
             </div>
             <x-ui.input label="Local Alternativo" name="location_name" :value="$event->location_name" />
+            @if ($event->cover_image_path)
+                <img src="{{ asset('storage/'.$event->cover_image_path) }}" alt="{{ $event->title }}" class="w-full rounded-md object-cover aspect-[16/10] border border-slate-200">
+            @endif
             <div>
                 <label for="cover_image" class="block text-xs font-semibold text-ink-600">Novo Cartaz (opcional)</label>
                 <input id="cover_image" name="cover_image" type="file" accept="image/*" class="mt-1 block w-full text-xs text-ink-600 file:mr-3 file:h-8 file:rounded-md file:border file:border-slate-300 file:bg-slate-50 file:px-3 file:text-xs file:font-semibold">
+                @error('cover_image')
+                    <p class="mt-1 text-xs font-medium text-rose-600">{{ $message }}</p>
+                @enderror
             </div>
+            @include('admin.events._dimension-guide')
             <label class="flex items-center gap-2 text-xs font-medium text-ink-900 pt-1 border-t border-slate-100"><input type="checkbox" name="is_published" value="1" @checked(old('is_published', $event->is_published)) class="rounded border-slate-300"> Publicado</label>
         </div>
         <div class="flex gap-2">

@@ -78,6 +78,7 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
         Route::post('videos/sincronizar', [VideoController::class, 'sync'])->name('videos.sync');
 
         // Módulos Exclusivos do Admin
+        Route::get('banners/link-options', [BannerController::class, 'linkOptions'])->name('banners.link-options');
         Route::resource('banners', BannerController::class)->except(['show']);
 
         Route::resource('contas', DonationAccountController::class)

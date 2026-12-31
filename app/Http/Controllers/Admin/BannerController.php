@@ -9,7 +9,9 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\BannerRequest;
 use App\Models\Banner;
 use App\Services\AuditLogService;
+use App\Services\BannerLinkOptionsService;
 use App\Services\ImageOptimizationService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -20,7 +22,19 @@ class BannerController extends Controller
     public function __construct(
         private readonly ImageOptimizationService $imageOptimizer,
         private readonly AuditLogService $auditLogService,
+        private readonly BannerLinkOptionsService $linkOptionsService,
     ) {}
+
+    public function linkOptions(Request $request): JsonResponse
+    {
+        Gate::authorize('viewAny', Banner::class);
+
+        $query = trim((string) $request->query('q', ''));
+
+        return response()->json([
+            'items' => $this->linkOptionsService->search($query),
+        ]);
+    }
 
     public function index(): View
     {

@@ -79,21 +79,110 @@
         </div>
 
         {{-- Galeria de Fotos --}}
-        <div class="rounded-lg border border-slate-200 bg-white p-5 space-y-4">
-            <div>
-                <h3 class="font-display text-sm font-bold text-ink-900">Galeria de Fotos</h3>
-                <p class="text-xs text-ink-400">Envie múltiplas fotos; todas serão redimensionadas e convertidas para WebP.</p>
+        @php
+            $existingGalleryCount = $isEdit ? $post->images->count() : 0;
+            $initialRemovedIds = array_values(array_map('strval', (array) old('remove_image_ids', [])));
+        @endphp
+        <div
+            x-data="{
+                maxPhotos: 10,
+                existingCount: {{ $existingGalleryCount }},
+                removedIds: @js($initialRemovedIds),
+                selectedCount: 0,
+                limitWarning: '',
+                get keptExistingCount() {
+                    return Math.max(0, this.existingCount - this.removedIds.length);
+                },
+                get availableSlots() {
+                    return Math.max(0, this.maxPhotos - this.keptExistingCount);
+                },
+                get totalCount() {
+                    return this.keptExistingCount + this.selectedCount;
+                },
+                syncSelectedFiles(input) {
+                    if (!input || !input.files) return;
+                    const files = Array.from(input.files);
+
+                    if (files.length > this.availableSlots) {
+                        const dt = new DataTransfer();
+                        files.slice(0, this.availableSlots).forEach((file) => dt.items.add(file));
+                        input.files = dt.files;
+                        this.selectedCount = dt.files.length;
+
+                        if (this.availableSlots === 0) {
+                            this.limitWarning = 'Limite de 10 fotos atingido. Marque alguma foto existente para remover antes de adicionar novas.';
+                        } else {
+                            this.limitWarning = `Você selecionou ${files.length} fotos, mas só restam ${this.availableSlots} vaga(s). Apenas as primeiras ${this.availableSlots} foram mantidas.`;
+                        }
+                    } else {
+                        this.selectedCount = files.length;
+                        this.limitWarning = '';
+                    }
+                }
+            }"
+            x-init="$watch('removedIds', () => syncSelectedFiles($refs.galleryInput))"
+            class="rounded-lg border border-slate-200 bg-white p-5 space-y-4"
+        >
+            <div class="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                    <h3 class="font-display text-sm font-bold text-ink-900">Galeria de Fotos</h3>
+                    <p class="text-xs text-ink-400">Envie múltiplas fotos; o portal ajusta automaticamente o tamanho para abrir rápido no celular.</p>
+                </div>
+                <span
+                    class="inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-semibold"
+                    :class="totalCount >= maxPhotos ? 'border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]' : 'border-slate-200 bg-surface-subtle text-ink-600'"
+                    x-text="`${totalCount} de ${maxPhotos} fotos`"
+                >{{ $existingGalleryCount }} de 10 fotos</span>
             </div>
 
-            <input id="gallery_images" name="gallery_images[]" type="file" multiple accept="image/*" class="block w-full text-xs text-ink-600 file:mr-3 file:h-8 file:rounded-md file:border file:border-slate-300 file:bg-slate-50 file:px-3 file:text-xs file:font-semibold file:text-ink-900 hover:file:bg-slate-100">
+            <div class="space-y-2">
+                <input
+                    x-ref="galleryInput"
+                    id="gallery_images"
+                    name="gallery_images[]"
+                    type="file"
+                    multiple
+                    accept="image/*"
+                    :disabled="availableSlots === 0"
+                    @change="syncSelectedFiles($event.target)"
+                    class="block w-full text-xs text-ink-600 file:mr-3 file:h-8 file:rounded-md file:border file:border-slate-300 file:bg-slate-50 file:px-3 file:text-xs file:font-semibold file:text-ink-900 hover:file:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-600">
+                    <span><strong class="text-ink-900">Máximo de 10 fotos por postagem</strong> (até 5 MB por imagem).</span>
+                    @if ($isEdit)
+                        <span class="font-medium text-brand-900" x-text="availableSlots > 0 ? `Restam ${availableSlots} vaga(s) disponível(is)` : 'Limite de 10 fotos atingido'"></span>
+                    @else
+                        <span x-cloak x-show="selectedCount > 0" class="font-medium text-brand-900" x-text="`${selectedCount} foto(s) selecionada(s)`"></span>
+                    @endif
+                </div>
+
+                <div
+                    x-cloak
+                    x-show="limitWarning !== ''"
+                    role="alert"
+                    class="rounded-md border border-[#FDE68A] bg-[#FFFBEB] px-3 py-2 text-xs font-medium text-[#B45309]"
+                    x-text="limitWarning"
+                ></div>
+
+                @error('gallery_images')
+                    <p class="text-xs font-medium text-rose-600">{{ $message }}</p>
+                @enderror
+                @error('gallery_images.*')
+                    <p class="text-xs font-medium text-rose-600">{{ $message }}</p>
+                @enderror
+            </div>
 
             @if ($isEdit && $post->images->isNotEmpty())
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
                     @foreach ($post->images as $img)
-                        <label class="block rounded-md border border-slate-200 p-1.5 text-xs cursor-pointer hover:border-rose-300">
+                        <label
+                            class="block rounded-md border p-1.5 text-xs cursor-pointer transition-colors"
+                            :class="removedIds.includes('{{ $img->id }}') ? 'border-rose-300 bg-rose-50/40 opacity-70' : 'border-slate-200 hover:border-rose-300'"
+                        >
                             <img src="{{ asset('storage/'.$img->image_path) }}" alt="" class="aspect-square w-full rounded object-cover">
                             <span class="mt-1.5 flex items-center gap-1.5 text-[#B91C1C] font-medium">
-                                <input type="checkbox" name="remove_image_ids[]" value="{{ $img->id }}" class="rounded border-slate-300">
+                                <input type="checkbox" name="remove_image_ids[]" value="{{ $img->id }}" x-model="removedIds" class="rounded border-slate-300">
                                 Remover
                             </span>
                         </label>

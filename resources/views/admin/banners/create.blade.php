@@ -23,10 +23,7 @@
         </div>
         <x-ui.input label="Título" name="title" required />
         <x-ui.input label="Subtítulo (Hero)" name="subtitle" />
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <x-ui.input label="Link de Destino" name="link_url" type="url" />
-            <x-ui.input label="Texto do Botão" name="button_label" placeholder="Saiba mais" />
-        </div>
+        @include('admin.banners._link-picker', ['initialUrl' => '', 'initialButtonLabel' => null])
     </div>
 
     <div class="lg:col-span-4 space-y-5">

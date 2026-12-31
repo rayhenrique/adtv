@@ -2,6 +2,19 @@
 
 Todas as alterações relevantes do **Portal Institucional e CMS AD Teotônio Vilela** são documentadas neste arquivo seguindo o formato [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o versionamento [SemVer 2.0.0](https://semver.org/lang/pt-BR/).
 
+## [1.1.0] - 2026-12-31
+
+### Adicionado
+- Endpoint autenticado `GET /admin/banners/link-options` (`BannerLinkOptionsService`) e componente Alpine.js de busca rápida de conteúdo interno do portal nos formulários de Banners.
+- Guia de medidas recomendadas de arte/cartaz (`resources/views/admin/events/_dimension-guide.blade.php`) nos formulários de criação e edição de Eventos.
+- Manual completo de perfis (`UserRole`), tabela comparativa de permissões e guia expansível de todos os 15 módulos do CMS em `/admin/ajuda` (`AdminHelpGuide`).
+
+### Alterado
+- Limite máximo da galeria de postagens reduzido para 10 fotos (`StorePostRequest`, `UpdatePostRequest` com validação do total após remoções e feedback instantâneo via `DataTransfer` em Alpine.js).
+
+### Corrigido
+- Renderização e altura do menu mobile do portal público com `<template x-teleport="body">` fora do `<header>` com `backdrop-blur`.
+
 ## [1.0.0] - 2026-12-31
 
 ### Adicionado

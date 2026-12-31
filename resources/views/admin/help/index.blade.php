@@ -48,7 +48,7 @@
                     'correspondente' => ['label' => 'Guia do Correspondente', 'icon' => 'file-text'],
                     'editor' => ['label' => 'Guia do Editor', 'icon' => 'inbox'],
                     'admin' => ['label' => 'Guia do Administrador', 'icon' => 'settings'],
-                    'changelog' => ['label' => 'Atualizações e Novidades (v'.$currentVersion.')', 'icon' => 'tag'],
+                    'novidades' => ['label' => 'Atualizações e Novidades (v'.$currentVersion.')', 'icon' => 'tag'],
                 ];
             @endphp
 
@@ -109,7 +109,7 @@
                 <li>Escolha o <strong>Tipo Editorial</strong> (<em>Notícia</em> ou <em>Artigo</em>) e selecione a <strong>Categoria</strong> mais adequada (por exemplo: <em>Congregações</em>, <em>Jovens</em> ou <em>Círculo de Oração</em>).</li>
                 <li>Preencha o <strong>Título</strong> (claro e objetivo), o <strong>Resumo / Linha Fina</strong> (texto curto que aparece na página inicial e ao compartilhar no WhatsApp) e o <strong>Conteúdo</strong> da matéria (use os botões <strong>N</strong>, <em>I</em>, <strong>H2</strong>, <strong>P</strong> e <strong>Citação</strong> acima do campo de texto para destacar partes importantes).</li>
                 <li>Na coluna lateral direita, escolha a <strong>Imagem de Capa</strong> (você verá a prévia na hora e o sistema ajusta o tamanho automaticamente para abrir rápido no celular) e informe a legenda ou crédito do fotógrafo, se desejar.</li>
-                <li>No bloco <strong>Galeria de Fotos</strong>, você pode selecionar várias fotos de uma só vez (até 20 imagens de até 5 MB cada). Todas ficam organizadas na galeria da matéria para o leitor clicar e ampliar.</li>
+                <li>No bloco <strong>Galeria de Fotos</strong>, você pode selecionar várias fotos de uma só vez (até 10 fotos por postagem, de até 5 MB cada). Todas ficam organizadas na galeria da matéria para o leitor clicar e ampliar.</li>
             </ol>
         </section>
 
@@ -254,67 +254,228 @@
     </div>
 
     {{-- ===================================================================== --}}
-    {{-- ABA 3: GUIA DO ADMINISTRADOR                                          --}}
+    {{-- ABA 3: GUIA DO ADMINISTRADOR (MANUAL COMPLETO)                        --}}
     {{-- ===================================================================== --}}
-    <div x-show="tab === 'admin' || search.trim() !== ''" class="space-y-4">
-        <h3 class="font-display text-sm font-extrabold uppercase tracking-wider text-brand-900">Guia do Administrador</h3>
+    <div
+        x-show="tab === 'admin' || search.trim() !== ''"
+        x-data="{
+            openModules: ['dashboard'],
+            toggleModule(id) {
+                if (this.openModules.includes(id)) {
+                    this.openModules = this.openModules.filter((item) => item !== id);
+                } else {
+                    this.openModules = [...this.openModules, id];
+                }
+            },
+            isModuleOpen(id) {
+                return search.trim() !== '' || this.openModules.includes(id);
+            },
+            expandAll() {
+                this.openModules = @js(array_column($guideModules, 'id'));
+            },
+            collapseAll() {
+                this.openModules = [];
+            }
+        }"
+        class="space-y-6"
+    >
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+                <h3 class="font-display text-sm font-extrabold uppercase tracking-wider text-brand-900">Guia do Administrador</h3>
+                <p class="mt-0.5 text-xs text-ink-600">Visão completa dos perfis de acesso e manual passo a passo de todos os 15 módulos do painel.</p>
+            </div>
+        </div>
 
+        {{-- Seção 1: Perfis de Acesso e Permissões --}}
         <section
-            x-show="matches('congregacoes banners palavra do pastor campanha lateral topo medidas tamanho dimensoes imagem png jpg contas bancarias pix')"
-            class="rounded-lg border border-slate-200 bg-white p-5 space-y-3"
+            x-show="matches('perfis acesso permissoes administrador editor correspondente tabela comparativa pode fazer')"
+            class="rounded-lg border border-slate-200 bg-white p-5 space-y-5"
         >
-            <h4 class="font-display text-base font-bold text-ink-900">1. Congregações, Banners e Contas Bancárias / PIX</h4>
-            <ul class="list-disc pl-5 space-y-1.5 text-sm text-ink-600 leading-relaxed">
-                <li><strong>Congregações:</strong> Mantenha o Templo Sede e todas as congregações atualizadas com bairro, endereço, pastor ou dirigente, horários de cultos, link do Google Maps e foto da fachada. Cada congregação ganha automaticamente sua própria página no portal com suas notícias e eventos.</li>
-                <li><strong>Banners:</strong> Gerencie as artes do carrossel principal do topo e do quadro lateral de campanha (como <em>Palavra do Pastor</em> ou avisos especiais), podendo programar data de início e fim de exibição.</li>
-                <li><strong>Contas / PIX:</strong> Cadastre bancos e chaves PIX exibidos na faixa azul de contribuição da página inicial. Se nenhuma conta estiver ativa, a faixa fica oculta automaticamente sem deixar espaços vazios.</li>
-            </ul>
+            <div>
+                <h4 class="font-display text-base font-bold text-ink-900">Perfis de Acesso e Permissões</h4>
+                <p class="mt-1 text-xs text-ink-600 leading-relaxed">
+                    O painel conta com três perfis pensados para a rotina da igreja. Cada pessoa enxerga apenas as ferramentas necessárias ao seu trabalho, garantindo organização e segurança.
+                </p>
+            </div>
 
-            <div class="rounded-md border border-slate-200 bg-surface-subtle p-4 space-y-2 text-xs text-ink-600">
-                <p class="font-semibold text-ink-900">Tamanhos recomendados e área segura para Banners</p>
-                <ul class="list-disc pl-5 space-y-1.5 leading-relaxed">
-                    <li>
-                        <strong class="text-ink-900">Topo (Destaque Principal):</strong> tamanho recomendado <strong>1920 &times; 720 px</strong> (também compatível com <strong>1920 &times; 600 px</strong> ou <strong>1920 &times; 800 px</strong>). Mantenha rostos e textos nos 70% centrais e evite informações nos 20% inferiores, onde aparecem o título e os controles.
-                    </li>
-                    <li>
-                        <strong class="text-ink-900">Lateral / Campanha:</strong> tamanho recomendado <strong>800 &times; 600 px</strong> (ou <strong>1080 &times; 1080 px</strong>, formato quadrado de Instagram). Evite textos colados na borda inferior.
-                    </li>
-                    <li>
-                        <strong class="text-ink-900">Formato:</strong> envie em <strong>PNG</strong> (para artes com texto) ou <strong>JPG</strong> (para fotos), de preferência abaixo de 2 MB — o portal otimiza a imagem automaticamente para carregar rápido no celular.
-                    </li>
-                </ul>
+            {{-- Cards Resumo dos 3 Perfis --}}
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                @foreach ($guideRoles as $roleInfo)
+                    <div class="rounded-md border border-slate-200 bg-surface-subtle p-4 flex flex-col space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <x-ui.badge :color="$roleInfo['badge_color']">{{ $roleInfo['label'] }}</x-ui.badge>
+                            @if ($user->role->value === $roleInfo['key'])
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-brand-900">Seu perfil</span>
+                            @endif
+                        </div>
+
+                        <p class="text-xs font-semibold text-ink-900 leading-relaxed">{{ $roleInfo['summary'] }}</p>
+                        <p class="text-xs text-ink-600 leading-relaxed">{{ $roleInfo['practical_use'] }}</p>
+
+                        <div class="space-y-1.5 border-t border-slate-200 pt-3">
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">O que pode fazer</p>
+                            <ul class="list-disc pl-4 space-y-1 text-xs text-ink-600 leading-relaxed">
+                                @foreach ($roleInfo['can_do'] as $item)
+                                    <li>{{ $item }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+
+                        <div class="space-y-1.5 border-t border-slate-200 pt-3 mt-auto">
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-[#B91C1C]">O que não pode fazer</p>
+                            <ul class="list-disc pl-4 space-y-1 text-xs text-ink-600 leading-relaxed">
+                                @foreach ($roleInfo['cannot_do'] as $item)
+                                    <li>{{ $item }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+
+            {{-- Tabela Comparativa de Permissões --}}
+            <div class="space-y-2">
+                <p class="text-xs font-bold text-ink-900">Comparativo rápido de acesso por módulo</p>
+                <div class="overflow-x-auto rounded-md border border-slate-200">
+                    <table class="min-w-full divide-y divide-slate-200 text-xs">
+                        <thead class="bg-slate-50">
+                            <tr>
+                                <th class="px-3.5 py-2.5 text-left font-semibold uppercase tracking-wider text-ink-400">Módulo</th>
+                                <th class="px-3.5 py-2.5 text-left font-semibold uppercase tracking-wider text-brand-900">Administrador</th>
+                                <th class="px-3.5 py-2.5 text-left font-semibold uppercase tracking-wider text-emerald-700">Editor</th>
+                                <th class="px-3.5 py-2.5 text-left font-semibold uppercase tracking-wider text-[#B45309]">Correspondente</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 bg-white text-ink-600">
+                            @foreach ($permissionMatrix as $row)
+                                <tr class="hover:bg-slate-50/70 transition-colors">
+                                    <td class="px-3.5 py-2.5 font-semibold text-ink-900">{{ $row['module'] }}</td>
+                                    <td class="px-3.5 py-2.5">{{ $row['admin'] }}</td>
+                                    <td class="px-3.5 py-2.5 {{ $row['editor'] === 'Sem acesso' ? 'text-ink-400' : '' }}">{{ $row['editor'] }}</td>
+                                    <td class="px-3.5 py-2.5 {{ $row['correspondente'] === 'Sem acesso' ? 'text-ink-400' : '' }}">{{ $row['correspondente'] }}</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </section>
 
-        <section
-            x-show="matches('paginas institucionais historico cremos diretoria lgpd usuarios desativar bloquear conta')"
-            class="rounded-lg border border-slate-200 bg-white p-5 space-y-2.5"
-        >
-            <h4 class="font-display text-base font-bold text-ink-900">2. Páginas Institucionais e Gestão de Usuários</h4>
-            <ul class="list-disc pl-5 space-y-1.5 text-sm text-ink-600 leading-relaxed">
-                <li><strong>Páginas Institucionais:</strong> Atualize livremente <em>Histórico</em>, <em>Cremos</em>, <em>Diretoria</em>, <em>Galeria de Pastores</em>, <em>Departamentos</em> e <em>LGPD</em>, definindo se cada página aparece no menu superior, no rodapé ou como página avulsa.</li>
-                <li><strong>Usuários &amp; Perfis:</strong> Cadastre contas de <em>Correspondente</em> (já vinculando à congregação padrão), <em>Editor</em> ou <em>Administrador</em>.</li>
-                <li><strong>Desativação segura de acesso:</strong> Quando um colaborador deixar de atuar na comunicação, não é preciso apagar o usuário — basta editá-lo e desmarcar <strong>Conta ativa</strong>. O acesso é encerrado imediatamente e todo o histórico de matérias publicadas fica preservado.</li>
-            </ul>
-        </section>
+        {{-- Seção 2: Guia Completo por Módulo --}}
+        <section class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <h4 class="font-display text-base font-bold text-ink-900">Guia Completo por Módulo</h4>
+                    <p class="text-xs text-ink-600">Clique em qualquer módulo abaixo para abrir o passo a passo, quem tem acesso e boas práticas.</p>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <button
+                        type="button"
+                        @click="expandAll()"
+                        class="inline-flex h-8 items-center rounded-md border border-slate-200 bg-white px-2.5 text-xs font-semibold text-ink-600 hover:bg-surface-subtle hover:text-ink-900 transition-colors cursor-pointer"
+                    >
+                        Expandir todos
+                    </button>
+                    <button
+                        type="button"
+                        @click="collapseAll()"
+                        class="inline-flex h-8 items-center rounded-md border border-slate-200 bg-white px-2.5 text-xs font-semibold text-ink-600 hover:bg-surface-subtle hover:text-ink-900 transition-colors cursor-pointer"
+                    >
+                        Recolher todos
+                    </button>
+                </div>
+            </div>
 
-        <section
-            x-show="matches('mensagens contato configuracoes sede horarios redes sociais youtube auditoria historico')"
-            class="rounded-lg border border-slate-200 bg-white p-5 space-y-2.5"
-        >
-            <h4 class="font-display text-base font-bold text-ink-900">3. Mensagens de Contato, Configurações Gerais e Auditoria</h4>
-            <ul class="list-disc pl-5 space-y-1.5 text-sm text-ink-600 leading-relaxed">
-                <li><strong>Mensagens:</strong> Leia, acompanhe e arquive as mensagens enviadas pelos visitantes através da página <em>Fale Conosco</em>.</li>
-                <li><strong>Configurações:</strong> Altere nome do portal, endereço e horários de cultos do Templo Sede, telefone, e-mail, links das redes sociais, código do canal do YouTube (para atualização automática da TV AD) e quais seções ficam visíveis na página inicial.</li>
-                <li><strong>Auditoria:</strong> Consulte o histórico completo de quem aprovou, devolveu, criou ou alterou conteúdos, usuários e configurações no painel.</li>
-            </ul>
+            <div class="space-y-2.5">
+                @foreach ($guideModules as $module)
+                    @php
+                        $searchBlob = implode(' ', [
+                            $module['title'],
+                            $module['keywords'],
+                            $module['purpose'],
+                            $module['access_note'],
+                            implode(' ', $module['steps']),
+                            implode(' ', $module['tips']),
+                        ]);
+                    @endphp
+                    <article
+                        x-show="matches(@js($searchBlob))"
+                        class="rounded-lg border border-slate-200 bg-white overflow-hidden"
+                    >
+                        <button
+                            type="button"
+                            @click="toggleModule('{{ $module['id'] }}')"
+                            :aria-expanded="isModuleOpen('{{ $module['id'] }}').toString()"
+                            class="flex w-full items-center justify-between gap-3 px-5 py-3.5 text-left hover:bg-surface-subtle/70 transition-colors cursor-pointer"
+                        >
+                            <div class="flex min-w-0 items-center gap-3">
+                                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-brand-50 text-brand-900">
+                                    <x-ui.icon :name="$module['icon']" class="h-4 w-4" />
+                                </span>
+                                <div class="min-w-0">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <span class="font-display text-sm font-bold text-ink-900">{{ $module['number'] }}. {{ $module['title'] }}</span>
+                                    </div>
+                                    <div class="mt-1 flex flex-wrap gap-1">
+                                        @foreach ($module['access_badges'] as $badge)
+                                            <x-ui.badge :color="$badge['color']">{{ $badge['label'] }}</x-ui.badge>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            </div>
+                            <span
+                                class="inline-flex shrink-0 text-ink-400 transition-transform duration-150"
+                                :class="isModuleOpen('{{ $module['id'] }}') ? 'rotate-180 text-brand-900' : ''"
+                            >
+                                <x-ui.icon name="chevron-down" class="h-4 w-4" />
+                            </span>
+                        </button>
+
+                        <div
+                            x-cloak
+                            x-show="isModuleOpen('{{ $module['id'] }}')"
+                            x-transition.opacity.duration.150ms
+                            class="border-t border-slate-100 px-5 py-4 space-y-4 text-sm text-ink-600"
+                        >
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="rounded-md border border-slate-200 bg-surface-subtle p-3.5 space-y-1">
+                                    <p class="text-[11px] font-bold uppercase tracking-wider text-brand-900">Para que serve</p>
+                                    <p class="text-xs leading-relaxed text-ink-600">{{ $module['purpose'] }}</p>
+                                </div>
+                                <div class="rounded-md border border-slate-200 bg-surface-subtle p-3.5 space-y-1">
+                                    <p class="text-[11px] font-bold uppercase tracking-wider text-brand-900">Quem tem acesso</p>
+                                    <p class="text-xs leading-relaxed text-ink-600">{{ $module['access_note'] }}</p>
+                                </div>
+                            </div>
+
+                            <div class="space-y-1.5">
+                                <p class="text-xs font-bold text-ink-900">Passo a passo rápido de uso</p>
+                                <ol class="list-decimal pl-5 space-y-1.5 text-xs leading-relaxed text-ink-600">
+                                    @foreach ($module['steps'] as $step)
+                                        <li>{{ $step }}</li>
+                                    @endforeach
+                                </ol>
+                            </div>
+
+                            <div class="rounded-md border border-slate-200 bg-surface-subtle/70 p-3.5 space-y-1.5">
+                                <p class="text-xs font-bold text-ink-900">Dicas e boas práticas</p>
+                                <ul class="list-disc pl-5 space-y-1 text-xs leading-relaxed text-ink-600">
+                                    @foreach ($module['tips'] as $tip)
+                                        <li>{{ $tip }}</li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        </div>
+                    </article>
+                @endforeach
+            </div>
         </section>
     </div>
 
     {{-- ===================================================================== --}}
     {{-- ABA 4: ATUALIZAÇÕES E NOVIDADES                                       --}}
     {{-- ===================================================================== --}}
-    <div x-show="tab === 'changelog' || search.trim() !== ''" class="space-y-4">
+    <div x-show="tab === 'novidades' || search.trim() !== ''" class="space-y-4">
         <div class="rounded-lg border border-slate-200 bg-white p-5">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <div>

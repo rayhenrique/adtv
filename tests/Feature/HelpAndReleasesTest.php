@@ -41,10 +41,38 @@ class HelpAndReleasesTest extends TestCase
                 ->assertSee('Guia do Administrador')
                 ->assertSee('Atualizações e Novidades')
                 ->assertSee('Devolvido para Ajustes')
+                ->assertSee('Perfis de Acesso e Permissões')
+                ->assertSee('Guia Completo por Módulo')
                 ->assertSee('v'.$version);
 
+            // Todos os perfis definidos em UserRole aparecem explicados
+            foreach (['Administrador', 'Editor', 'Correspondente'] as $roleLabel) {
+                $response->assertSee($roleLabel);
+            }
+
+            // Todos os 15 módulos do painel constam no manual completo
+            foreach ([
+                '1. Dashboard',
+                '2. Postagens (Notícias, Artigos, Missões e Lições Bíblicas)',
+                '3. Fila de Revisão',
+                '4. Categorias e Autores',
+                '5. Eventos (Agenda)',
+                '6. TV AD / Vídeos',
+                '7. Banners',
+                '8. Congregações',
+                '9. Páginas Institucionais',
+                '10. Contas / PIX (Doações)',
+                '11. Mensagens de Contato',
+                '12. Configurações do Site',
+                '13. Usuários',
+                '14. Logs de Auditoria',
+                '15. Meu Perfil e Alteração de Senha',
+            ] as $moduleTitle) {
+                $response->assertSee($moduleTitle);
+            }
+
             // Garante ausência de jargões técnicos visíveis na tela para o usuário final
-            foreach (['SemVer', 'Changelog', 'RBAC', 'Policy', 'review_notes', 'pending_review', 'WebP', 'RSS', 'slug'] as $jargon) {
+            foreach (['SemVer', 'Changelog', 'RBAC', 'Policy', 'review_notes', 'pending_review', 'WebP', 'RSS', 'slug', 'API', 'endpoint', 'CRUD', 'migration', 'payload'] as $jargon) {
                 $response->assertDontSee($jargon);
             }
         }

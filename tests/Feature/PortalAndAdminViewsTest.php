@@ -6,6 +6,7 @@ namespace Tests\Feature;
 
 use App\Enums\PostStatus;
 use App\Models\Author;
+use App\Models\Banner;
 use App\Models\Category;
 use App\Models\Congregation;
 use App\Models\DonationAccount;
@@ -260,5 +261,128 @@ class PortalAndAdminViewsTest extends TestCase
         $this->actingAs($correspondente)->get(route('admin.settings.edit'))->assertForbidden();
         $this->actingAs($correspondente)->get(route('admin.banners.index'))->assertForbidden();
         $this->actingAs($correspondente)->get(route('admin.audit-logs.index'))->assertForbidden();
+    }
+
+    public function test_event_forms_render_poster_dimension_guide(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $event = Event::factory()->create(['created_by' => $admin->id]);
+
+        foreach ([
+            route('admin.events.create'),
+            route('admin.events.edit', $event),
+        ] as $url) {
+            $this->actingAs($admin)
+                ->get($url)
+                ->assertOk()
+                ->assertSee('Cartaz vertical (padrão de divulgação / Instagram)')
+                ->assertSee('1080 &times; 1350 px', false)
+                ->assertSee('1080 &times; 1080 px', false)
+                ->assertSee('Banner horizontal (opcional)')
+                ->assertSee('1200 &times; 675 px', false);
+        }
+    }
+
+    public function test_banner_forms_and_internal_link_options_endpoint_work_for_admin_only(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $editor = User::factory()->editor()->create();
+        $correspondente = User::factory()->correspondente()->create();
+
+        $banner = Banner::factory()->create();
+
+        $publishedNews = Post::factory()->published()->create([
+            'title' => 'Culto Especial de Aniversário',
+            'slug' => 'culto-especial-aniversario',
+            'created_by' => $admin->id,
+        ]);
+
+        $draftNews = Post::factory()->create([
+            'title' => 'Culto Especial Rascunho Privado',
+            'status' => PostStatus::Draft,
+            'created_by' => $admin->id,
+        ]);
+
+        $publishedEvent = Event::factory()->upcoming()->create([
+            'title' => 'Congresso Especial da Juventude',
+            'slug' => 'congresso-especial-juventude',
+            'created_by' => $admin->id,
+        ]);
+
+        $publishedPage = Page::factory()->create([
+            'title' => 'História Especial da Igreja',
+            'slug' => 'historia-especial-igreja',
+            'is_published' => true,
+            'updated_by' => $admin->id,
+        ]);
+
+        $activeCongregation = Congregation::factory()->create([
+            'name' => 'Congregação Especial Central',
+            'slug' => 'congregacao-especial-central',
+            'is_active' => true,
+        ]);
+
+        // Formulários de Banner exibem seletor de conteúdo interno
+        foreach ([
+            route('admin.banners.create'),
+            route('admin.banners.edit', $banner),
+        ] as $formUrl) {
+            $this->actingAs($admin)
+                ->get($formUrl)
+                ->assertOk()
+                ->assertSee('Ou escolher conteúdo do site')
+                ->assertSee(route('admin.banners.link-options'), false);
+        }
+
+        // Endpoint bloqueado para Editor e Correspondente
+        $this->actingAs($editor)->getJson(route('admin.banners.link-options'))->assertForbidden();
+        $this->actingAs($correspondente)->getJson(route('admin.banners.link-options'))->assertForbidden();
+
+        // Busca vazia inclui atalhos fixos do portal
+        $this->actingAs($admin)
+            ->getJson(route('admin.banners.link-options'))
+            ->assertOk()
+            ->assertJsonFragment([
+                'type' => 'shortcut',
+                'label' => 'Atalho',
+                'title' => 'Início',
+                'url' => route('portal.home'),
+            ])
+            ->assertJsonFragment([
+                'type' => 'shortcut',
+                'title' => 'TV AD',
+                'url' => route('portal.videos.index'),
+            ]);
+
+        // Busca filtrada retorna apenas conteúdos publicados/ativos correspondentes
+        $searchResponse = $this->actingAs($admin)
+            ->getJson(route('admin.banners.link-options', ['q' => 'Especial']))
+            ->assertOk()
+            ->assertJsonFragment([
+                'type' => 'news',
+                'label' => 'Notícia',
+                'title' => $publishedNews->title,
+                'url' => route('portal.news.show', $publishedNews->slug),
+            ])
+            ->assertJsonFragment([
+                'type' => 'event',
+                'label' => 'Evento',
+                'title' => $publishedEvent->title,
+                'url' => route('portal.events.show', $publishedEvent->slug),
+            ])
+            ->assertJsonFragment([
+                'type' => 'page',
+                'label' => 'Página',
+                'title' => $publishedPage->title,
+                'url' => route('portal.pages.show', $publishedPage->slug),
+            ])
+            ->assertJsonFragment([
+                'type' => 'congregation',
+                'label' => 'Congregação',
+                'title' => $activeCongregation->name,
+                'url' => route('portal.congregations.show', $activeCongregation->slug),
+            ]);
+
+        $this->assertStringNotContainsString($draftNews->title, $searchResponse->getContent());
     }
 }
