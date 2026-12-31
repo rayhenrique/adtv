@@ -34,6 +34,55 @@ class PortalAndAdminViewsTest extends TestCase
         $response->assertSee('KL Tecnologia');
     }
 
+    public function test_portal_mobile_drawer_teleports_to_body_with_main_links_and_restricted_area_button(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $category = Category::factory()->create([
+            'name' => 'Sede',
+            'slug' => 'sede',
+            'is_active' => true,
+        ]);
+        $page = Page::factory()->create([
+            'title' => 'Histórico',
+            'slug' => 'historico',
+            'is_published' => true,
+            'updated_by' => $admin->id,
+        ]);
+
+        $response = $this->get('/');
+        $response->assertOk();
+
+        $html = $response->getContent();
+        $this->assertIsString($html);
+        $this->assertStringContainsString('<template x-teleport="body">', $html);
+
+        $drawerStart = strpos($html, 'id="portal-mobile-drawer"');
+        $this->assertNotFalse($drawerStart, 'Drawer mobile não encontrado no HTML.');
+
+        $drawerEnd = strpos($html, '</template>', $drawerStart);
+        $this->assertNotFalse($drawerEnd, 'Fechamento do template x-teleport do drawer mobile não encontrado.');
+
+        $drawerHtml = substr($html, $drawerStart, $drawerEnd - $drawerStart);
+
+        $this->assertStringContainsString('fixed inset-0 z-[60] bg-slate-900/60', $drawerHtml);
+        $this->assertStringContainsString('fixed inset-y-0 right-0 z-[70] flex h-[100dvh] w-80 max-w-[85vw] flex-col bg-white shadow-2xl', $drawerHtml);
+        $this->assertStringContainsString('Navegação', $drawerHtml);
+        $this->assertStringContainsString(route('portal.home'), $drawerHtml);
+        $this->assertStringContainsString(route('portal.congregations.index'), $drawerHtml);
+        $this->assertStringContainsString(route('portal.news.index'), $drawerHtml);
+        $this->assertStringContainsString(route('portal.news.category', $category->slug), $drawerHtml);
+        $this->assertStringContainsString(route('portal.videos.index'), $drawerHtml);
+        $this->assertStringContainsString(route('portal.missions.index'), $drawerHtml);
+        $this->assertStringContainsString(route('portal.events.index'), $drawerHtml);
+        $this->assertStringContainsString(route('portal.articles.index'), $drawerHtml);
+        $this->assertStringContainsString(route('portal.contact'), $drawerHtml);
+        $this->assertStringContainsString(route('portal.pages.show', $page->slug), $drawerHtml);
+        $this->assertStringContainsString('Histórico', $drawerHtml);
+        $this->assertStringContainsString('Sede', $drawerHtml);
+        $this->assertStringContainsString('Área Restrita', $drawerHtml);
+        $this->assertStringContainsString(route('admin.login'), $drawerHtml);
+    }
+
     public function test_portal_public_pages_render_correctly_with_published_content(): void
     {
         $admin = User::factory()->admin()->create();

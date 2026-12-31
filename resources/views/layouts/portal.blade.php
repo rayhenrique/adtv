@@ -44,8 +44,10 @@
 
     {{-- Header em 2 Faixas (Desktop) / Barra Compacta + Drawer (Mobile) --}}
     <header
-        x-data="{ mobileDrawer: false, mobileSearch: false }"
-        @keydown.escape.window="mobileDrawer = false; mobileSearch = false"
+        x-data="{ mobileMenuOpen: false, mobileSearch: false }"
+        x-effect="document.body.classList.toggle('overflow-hidden', mobileMenuOpen)"
+        @keydown.escape.window="mobileMenuOpen = false; mobileSearch = false"
+        @resize.window="if (window.innerWidth >= 1024) mobileMenuOpen = false"
         class="sticky top-0 z-40 bg-surface/95 backdrop-blur-xs border-b border-slate-200"
     >
         {{-- Faixa 1: Marca + Sociais + Busca --}}
@@ -108,7 +110,9 @@
                 </button>
                 <button
                     type="button"
-                    @click="mobileDrawer = true"
+                    @click="mobileMenuOpen = true"
+                    :aria-expanded="mobileMenuOpen.toString()"
+                    aria-controls="portal-mobile-drawer"
                     aria-label="Abrir menu"
                     class="lg:hidden flex h-10 w-10 items-center justify-center rounded-md border border-slate-200 text-ink-900 hover:bg-surface-subtle cursor-pointer"
                 >
@@ -212,60 +216,211 @@
             </div>
         </nav>
 
-        {{-- Drawer Mobile --}}
-        <div x-cloak x-show="mobileDrawer" class="fixed inset-0 z-50 lg:hidden">
-            <div x-show="mobileDrawer" x-transition.opacity @click="mobileDrawer = false" class="fixed inset-0 bg-slate-950/50"></div>
+        {{-- Drawer Mobile (teleportado para <body> para não ficar preso ao backdrop-blur do <header>) --}}
+        <template x-teleport="body">
             <div
-                x-show="mobileDrawer"
-                x-transition:enter="transition ease-out duration-200"
-                x-transition:enter-start="translate-x-full"
-                x-transition:enter-end="translate-x-0"
-                x-transition:leave="transition ease-in duration-150"
-                x-transition:leave-start="translate-x-0"
-                x-transition:leave-end="translate-x-full"
-                class="fixed inset-y-0 right-0 w-72 max-w-[85vw] bg-white shadow-xl flex flex-col"
+                id="portal-mobile-drawer"
+                x-cloak
+                x-show="mobileMenuOpen"
+                class="lg:hidden"
+                role="dialog"
+                aria-modal="true"
+                aria-label="Navegação"
             >
-                <div class="flex h-16 items-center justify-between border-b border-slate-200 px-4">
-                    <span class="font-display text-sm font-extrabold text-brand-900">Navegação</span>
-                    <button type="button" @click="mobileDrawer = false" aria-label="Fechar menu" class="flex h-9 w-9 items-center justify-center rounded-md text-ink-600 hover:bg-surface-subtle cursor-pointer">
-                        <x-ui.icon name="close" class="h-5 w-5" />
-                    </button>
-                </div>
+                <div
+                    x-cloak
+                    x-show="mobileMenuOpen"
+                    x-transition.opacity.duration.200ms
+                    @click="mobileMenuOpen = false"
+                    class="fixed inset-0 z-[60] bg-slate-900/60"
+                    aria-hidden="true"
+                ></div>
 
-                <div class="flex-1 overflow-y-auto px-4 py-4 space-y-5 text-sm">
-                    <div class="space-y-1 font-semibold text-ink-900">
-                        <a href="{{ route('portal.home') }}" class="flex h-10 items-center rounded-md px-3 hover:bg-surface-subtle">Início</a>
-                        <a href="{{ route('portal.news.index') }}" class="flex h-10 items-center rounded-md px-3 hover:bg-surface-subtle">Notícias</a>
-                        <a href="{{ route('portal.videos.index') }}" class="flex h-10 items-center rounded-md px-3 hover:bg-surface-subtle">TV AD</a>
-                        <a href="{{ route('portal.congregations.index') }}" class="flex h-10 items-center rounded-md px-3 hover:bg-surface-subtle">Congregações</a>
-                        <a href="{{ route('portal.events.index') }}" class="flex h-10 items-center rounded-md px-3 hover:bg-surface-subtle">Eventos</a>
-                        <a href="{{ route('portal.missions.index') }}" class="flex h-10 items-center rounded-md px-3 hover:bg-surface-subtle">Missões</a>
-                        <a href="{{ route('portal.articles.index') }}" class="flex h-10 items-center rounded-md px-3 hover:bg-surface-subtle">Artigos</a>
-                        <a href="{{ route('portal.contact') }}" class="flex h-10 items-center rounded-md px-3 hover:bg-surface-subtle">Contato</a>
+                <aside
+                    x-cloak
+                    x-show="mobileMenuOpen"
+                    x-transition:enter="transition ease-out duration-200"
+                    x-transition:enter-start="translate-x-full"
+                    x-transition:enter-end="translate-x-0"
+                    x-transition:leave="transition ease-in duration-150"
+                    x-transition:leave-start="translate-x-0"
+                    x-transition:leave-end="translate-x-full"
+                    class="fixed inset-y-0 right-0 z-[70] flex h-[100dvh] w-80 max-w-[85vw] flex-col bg-white shadow-2xl"
+                >
+                    <div class="shrink-0 flex items-center justify-between border-b border-slate-200 px-5 py-4">
+                        <span class="font-display text-sm font-extrabold text-brand-900">Navegação</span>
+                        <button
+                            type="button"
+                            @click="mobileMenuOpen = false"
+                            aria-label="Fechar menu"
+                            class="flex h-9 w-9 items-center justify-center rounded-md text-ink-600 hover:bg-surface-subtle hover:text-ink-900 cursor-pointer"
+                        >
+                            <x-ui.icon name="close" class="h-5 w-5" />
+                        </button>
                     </div>
 
-                    @if ($institutionalPages->isNotEmpty())
-                        <div class="border-t border-slate-200 pt-4">
-                            <p class="px-3 text-[11px] font-bold uppercase tracking-wider text-ink-400">AD Teotônio Vilela</p>
-                            <div class="mt-2 space-y-1">
-                                @foreach ($institutionalPages as $instPage)
-                                    <a href="{{ route('portal.pages.show', $instPage->slug) }}" class="flex h-9 items-center rounded-md px-3 text-ink-600 hover:bg-surface-subtle hover:text-brand-900">
-                                        {{ $instPage->title }}
-                                    </a>
-                                @endforeach
-                            </div>
-                        </div>
-                    @endif
-                </div>
+                    <nav aria-label="Navegação mobile" class="flex-1 min-h-0 overflow-y-auto px-3 py-4">
+                        <div class="space-y-1 text-sm font-semibold text-ink-900">
+                            <a
+                                href="{{ route('portal.home') }}"
+                                @click="mobileMenuOpen = false"
+                                class="flex min-h-10 items-center rounded-md px-3 transition-colors {{ request()->routeIs('portal.home') ? 'bg-brand-50 text-brand-900' : 'text-ink-900 hover:bg-surface-subtle hover:text-brand-900' }}"
+                            >
+                                Início
+                            </a>
 
-                <div class="border-t border-slate-200 p-4">
-                    <a href="{{ route('admin.login') }}" class="flex h-10 w-full items-center justify-center gap-2 rounded-md border border-slate-300 text-xs font-semibold text-ink-900 hover:bg-surface-subtle">
-                        <x-ui.icon name="lock" class="h-3.5 w-3.5 text-brand-900" />
-                        <span>Área Restrita</span>
-                    </a>
-                </div>
+                            @if ($institutionalPages->isNotEmpty())
+                                <div x-data="{ open: {{ request()->routeIs('portal.pages.*') ? 'true' : 'false' }} }">
+                                    <button
+                                        type="button"
+                                        @click="open = !open"
+                                        :aria-expanded="open.toString()"
+                                        class="flex min-h-10 w-full items-center justify-between rounded-md px-3 text-left text-ink-900 hover:bg-surface-subtle hover:text-brand-900 transition-colors cursor-pointer"
+                                    >
+                                        <span>AD Teotônio Vilela</span>
+                                        <span class="inline-flex transition-transform duration-150" :class="open ? 'rotate-180 text-brand-900' : 'text-ink-400'">
+                                            <x-ui.icon name="chevron-down" class="h-4 w-4" />
+                                        </span>
+                                    </button>
+                                    <div x-cloak x-show="open" x-transition.opacity.duration.150ms class="mt-1 ml-3 space-y-0.5 border-l-2 border-gold-500/60 pl-3 font-medium">
+                                        @foreach ($institutionalPages as $instPage)
+                                            <a
+                                                href="{{ route('portal.pages.show', $instPage->slug) }}"
+                                                @click="mobileMenuOpen = false"
+                                                class="flex min-h-9 items-center rounded-md px-2.5 text-[13px] text-ink-600 hover:bg-surface-subtle hover:text-brand-900 transition-colors"
+                                            >
+                                                {{ $instPage->title }}
+                                            </a>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            @endif
+
+                            <a
+                                href="{{ route('portal.congregations.index') }}"
+                                @click="mobileMenuOpen = false"
+                                class="flex min-h-10 items-center rounded-md px-3 transition-colors {{ request()->routeIs('portal.congregations.*') ? 'bg-brand-50 text-brand-900' : 'text-ink-900 hover:bg-surface-subtle hover:text-brand-900' }}"
+                            >
+                                Congregações
+                            </a>
+
+                            @if ($menuCategories->isNotEmpty())
+                                <div x-data="{ open: {{ request()->routeIs('portal.news.*') ? 'true' : 'false' }} }">
+                                    <button
+                                        type="button"
+                                        @click="open = !open"
+                                        :aria-expanded="open.toString()"
+                                        class="flex min-h-10 w-full items-center justify-between rounded-md px-3 text-left transition-colors cursor-pointer {{ request()->routeIs('portal.news.*') ? 'bg-brand-50 text-brand-900' : 'text-ink-900 hover:bg-surface-subtle hover:text-brand-900' }}"
+                                    >
+                                        <span>Notícias</span>
+                                        <span class="inline-flex transition-transform duration-150" :class="open ? 'rotate-180 text-brand-900' : 'text-ink-400'">
+                                            <x-ui.icon name="chevron-down" class="h-4 w-4" />
+                                        </span>
+                                    </button>
+                                    <div x-cloak x-show="open" x-transition.opacity.duration.150ms class="mt-1 ml-3 space-y-0.5 border-l-2 border-gold-500/60 pl-3 font-medium">
+                                        <a
+                                            href="{{ route('portal.news.index') }}"
+                                            @click="mobileMenuOpen = false"
+                                            class="flex min-h-9 items-center rounded-md px-2.5 text-[13px] font-semibold text-brand-900 hover:bg-surface-subtle transition-colors"
+                                        >
+                                            Últimas Notícias
+                                        </a>
+                                        @foreach ($menuCategories as $cat)
+                                            <a
+                                                href="{{ route('portal.news.category', $cat->slug) }}"
+                                                @click="mobileMenuOpen = false"
+                                                class="flex min-h-9 items-center rounded-md px-2.5 text-[13px] text-ink-600 hover:bg-surface-subtle hover:text-brand-900 transition-colors"
+                                            >
+                                                {{ $cat->name }}
+                                            </a>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            @else
+                                <a
+                                    href="{{ route('portal.news.index') }}"
+                                    @click="mobileMenuOpen = false"
+                                    class="flex min-h-10 items-center rounded-md px-3 transition-colors {{ request()->routeIs('portal.news.*') ? 'bg-brand-50 text-brand-900' : 'text-ink-900 hover:bg-surface-subtle hover:text-brand-900' }}"
+                                >
+                                    Notícias
+                                </a>
+                            @endif
+
+                            <a
+                                href="{{ route('portal.videos.index') }}"
+                                @click="mobileMenuOpen = false"
+                                class="flex min-h-10 items-center rounded-md px-3 transition-colors {{ request()->routeIs('portal.videos.*') ? 'bg-brand-50 text-brand-900' : 'text-ink-900 hover:bg-surface-subtle hover:text-brand-900' }}"
+                            >
+                                TV AD
+                            </a>
+
+                            <a
+                                href="{{ route('portal.missions.index') }}"
+                                @click="mobileMenuOpen = false"
+                                class="flex min-h-10 items-center rounded-md px-3 transition-colors {{ request()->routeIs('portal.missions.*') ? 'bg-brand-50 text-brand-900' : 'text-ink-900 hover:bg-surface-subtle hover:text-brand-900' }}"
+                            >
+                                Missões
+                            </a>
+
+                            <a
+                                href="{{ route('portal.events.index') }}"
+                                @click="mobileMenuOpen = false"
+                                class="flex min-h-10 items-center rounded-md px-3 transition-colors {{ request()->routeIs('portal.events.*') ? 'bg-brand-50 text-brand-900' : 'text-ink-900 hover:bg-surface-subtle hover:text-brand-900' }}"
+                            >
+                                Eventos
+                            </a>
+
+                            <a
+                                href="{{ route('portal.articles.index') }}"
+                                @click="mobileMenuOpen = false"
+                                class="flex min-h-10 items-center rounded-md px-3 transition-colors {{ request()->routeIs('portal.articles.*') ? 'bg-brand-50 text-brand-900' : 'text-ink-900 hover:bg-surface-subtle hover:text-brand-900' }}"
+                            >
+                                Artigos
+                            </a>
+
+                            @if (! empty($portalNavigation['hasBibleLessons']))
+                                <a
+                                    href="{{ route('portal.bible-lessons.index') }}"
+                                    @click="mobileMenuOpen = false"
+                                    class="flex min-h-10 items-center rounded-md px-3 transition-colors {{ request()->routeIs('portal.bible-lessons.*') ? 'bg-brand-50 text-brand-900' : 'text-ink-900 hover:bg-surface-subtle hover:text-brand-900' }}"
+                                >
+                                    Lições Bíblicas
+                                </a>
+                            @endif
+
+                            <a
+                                href="{{ route('portal.contact') }}"
+                                @click="mobileMenuOpen = false"
+                                class="flex min-h-10 items-center rounded-md px-3 transition-colors {{ request()->routeIs('portal.contact*') ? 'bg-brand-50 text-brand-900' : 'text-ink-900 hover:bg-surface-subtle hover:text-brand-900' }}"
+                            >
+                                Contato
+                            </a>
+
+                            @if ($lgpdPage)
+                                <a
+                                    href="{{ route('portal.pages.show', $lgpdPage->slug) }}"
+                                    @click="mobileMenuOpen = false"
+                                    class="flex min-h-10 items-center rounded-md px-3 text-ink-900 hover:bg-surface-subtle hover:text-brand-900 transition-colors"
+                                >
+                                    LGPD
+                                </a>
+                            @endif
+                        </div>
+                    </nav>
+
+                    <div class="shrink-0 border-t border-slate-200 px-5 py-4 bg-white">
+                        <a
+                            href="{{ route('admin.login') }}"
+                            @click="mobileMenuOpen = false"
+                            class="flex h-10 w-full items-center justify-center gap-2 rounded-md border border-slate-300 text-xs font-semibold text-ink-900 hover:bg-surface-subtle transition-colors"
+                        >
+                            <x-ui.icon name="lock" class="h-3.5 w-3.5 text-brand-900" />
+                            <span>Área Restrita</span>
+                        </a>
+                    </div>
+                </aside>
             </div>
-        </div>
+        </template>
     </header>
 
     {{-- Conteúdo Principal --}}
