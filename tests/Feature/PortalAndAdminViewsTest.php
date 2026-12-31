@@ -1,0 +1,212 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature;
+
+use App\Enums\PostStatus;
+use App\Models\Author;
+use App\Models\Category;
+use App\Models\Congregation;
+use App\Models\DonationAccount;
+use App\Models\Event;
+use App\Models\Page;
+use App\Models\Post;
+use App\Models\User;
+use App\Models\Video;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class PortalAndAdminViewsTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_home_renders_cleanly_when_database_is_empty_without_empty_blocks(): void
+    {
+        $response = $this->get('/');
+
+        $response->assertOk();
+        $response->assertDontSee('Dízimos, Ofertas e Missões');
+        $response->assertDontSee('Artigos.');
+        $response->assertDontSee('Próximos Eventos');
+    }
+
+    public function test_portal_public_pages_render_correctly_with_published_content(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $congregation = Congregation::factory()->headquarters()->create(['name' => 'Templo Sede Teste', 'slug' => 'templo-sede-teste']);
+        $otherCongregation = Congregation::factory()->create(['name' => 'Congregação Outra', 'slug' => 'congregacao-outra']);
+        $category = Category::factory()->create(['name' => 'Sede', 'slug' => 'sede']);
+        $author = Author::factory()->create(['name' => 'Pr. Carlos']);
+
+        $news = Post::factory()->published()->featured()->create([
+            'title' => 'Grande Culto de Ação de Graças',
+            'slug' => 'grande-culto-acao-de-gracas',
+            'category_id' => $category->id,
+            'congregation_id' => $congregation->id,
+            'created_by' => $admin->id,
+        ]);
+
+        Post::factory()->create([
+            'title' => 'Rascunho Secreto Não Publicado',
+            'status' => PostStatus::Draft,
+            'congregation_id' => $congregation->id,
+            'created_by' => $admin->id,
+        ]);
+
+        $article = Post::factory()->published()->article()->create([
+            'title' => 'Devocional da Semana',
+            'author_id' => $author->id,
+            'created_by' => $admin->id,
+        ]);
+
+        $mission = Post::factory()->published()->mission()->create([
+            'title' => 'Relatório Missionário',
+            'created_by' => $admin->id,
+        ]);
+
+        $event = Event::factory()->upcoming()->create([
+            'title' => 'Congresso Geral ADTV',
+            'congregation_id' => $congregation->id,
+            'created_by' => $admin->id,
+        ]);
+
+        Event::factory()->upcoming()->create([
+            'title' => 'Evento de Outra Congregação',
+            'congregation_id' => $otherCongregation->id,
+            'created_by' => $admin->id,
+        ]);
+
+        Video::factory()->featured()->create(['title' => 'Culto Ao Vivo TV AD']);
+        DonationAccount::factory()->pix()->create(['pix_key' => '12.345.678/0001-99']);
+        $page = Page::factory()->create(['title' => 'Histórico', 'slug' => 'historico', 'updated_by' => $admin->id]);
+
+        // Home populada
+        $this->get('/')
+            ->assertOk()
+            ->assertSee($news->title)
+            ->assertSee('12.345.678/0001-99')
+            ->assertSee($event->title)
+            ->assertSee($mission->title)
+            ->assertSee($article->title)
+            ->assertDontSee('Rascunho Secreto Não Publicado');
+
+        // Páginas internas
+        $this->get(route('portal.news.index'))->assertOk()->assertSee($news->title);
+        $this->get(route('portal.news.category', $category->slug))->assertOk()->assertSee($news->title);
+        $this->get(route('portal.news.show', $news->slug))->assertOk()->assertSee($news->title);
+        $this->get(route('portal.articles.index'))->assertOk()->assertSee($article->title);
+        $this->get(route('portal.missions.index'))->assertOk()->assertSee($mission->title);
+        $this->get(route('portal.events.index'))->assertOk()->assertSee($event->title);
+        $this->get(route('portal.events.show', $event->slug))->assertOk()->assertSee($event->title);
+        $this->get(route('portal.videos.index'))->assertOk()->assertSee('Culto Ao Vivo TV AD');
+        $this->get(route('portal.pages.show', $page->slug))->assertOk()->assertSee('Histórico');
+        $this->get(route('portal.contact'))->assertOk();
+
+        // Congregação lista apenas seus próprios posts e eventos publicados
+        $this->get(route('portal.congregations.show', $congregation->slug))
+            ->assertOk()
+            ->assertSee($news->title)
+            ->assertSee($event->title)
+            ->assertDontSee('Evento de Outra Congregação')
+            ->assertDontSee('Rascunho Secreto Não Publicado');
+
+        // Busca global retorna somente conteúdo publicado
+        $this->get(route('portal.search', ['q' => 'Culto']))
+            ->assertOk()
+            ->assertSee($news->title)
+            ->assertDontSee('Rascunho Secreto Não Publicado');
+    }
+
+    public function test_portal_video_show_renders_embed_player_and_more_videos_and_returns_404_for_inactive(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $syncedVideo = Video::factory()->featured()->create([
+            'youtube_id' => 'rssSyncVid01',
+            'title' => 'Culto de Doutrina Sincronizado',
+            'description' => 'Transmissão oficial do Templo Sede.',
+            'source' => 'rss',
+            'is_published' => true,
+            'published_at' => now()->subHour(),
+        ]);
+
+        $relatedVideo = Video::factory()->create([
+            'youtube_id' => 'relatedVid02',
+            'title' => 'Culto Evangelístico Relacionado',
+            'source' => 'rss',
+            'is_published' => true,
+            'published_at' => now()->subHours(2),
+        ]);
+
+        $inactiveVideo = Video::factory()->create([
+            'youtube_id' => 'inactiveVid99',
+            'title' => 'Vídeo Oculto Não Publicado',
+            'is_published' => false,
+        ]);
+
+        $news = Post::factory()->published()->create([
+            'title' => 'Notícia Recente na Lateral da TV AD',
+            'created_by' => $admin->id,
+        ]);
+
+        $this->get(route('portal.videos.show', $syncedVideo))
+            ->assertOk()
+            ->assertSee($syncedVideo->title)
+            ->assertSee('https://www.youtube-nocookie.com/embed/rssSyncVid01?rel=0', false)
+            ->assertSee('property="og:image"', false)
+            ->assertSee('Compartilhe este vídeo')
+            ->assertSee('Mais vídeos')
+            ->assertSee($relatedVideo->title)
+            ->assertSee($news->title)
+            ->assertDontSee($inactiveVideo->title);
+
+        $this->get(route('portal.videos.show', $inactiveVideo))
+            ->assertNotFound();
+
+        $this->get(route('portal.videos.index'))
+            ->assertOk()
+            ->assertSee(route('portal.videos.show', $relatedVideo), false);
+
+        $this->get(route('portal.home'))
+            ->assertOk()
+            ->assertSee(route('portal.videos.show', $syncedVideo), false);
+    }
+
+    public function test_admin_pages_respect_rbac_and_render_for_authorized_roles(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $correspondente = User::factory()->correspondente()->create();
+
+        // Admin acessa todas as listagens
+        foreach ([
+            'admin.dashboard',
+            'admin.posts.index',
+            'admin.posts.create',
+            'admin.review.index',
+            'admin.categories.index',
+            'admin.authors.index',
+            'admin.congregations.index',
+            'admin.events.index',
+            'admin.videos.index',
+            'admin.banners.index',
+            'admin.donations.index',
+            'admin.pages.index',
+            'admin.users.index',
+            'admin.messages.index',
+            'admin.settings.edit',
+            'admin.audit-logs.index',
+        ] as $routeName) {
+            $this->actingAs($admin)->get(route($routeName))->assertOk();
+        }
+
+        // Correspondente acessa dashboard e posts, mas é bloqueado em rotas restritas de admin/editor
+        $this->actingAs($correspondente)->get(route('admin.dashboard'))->assertOk();
+        $this->actingAs($correspondente)->get(route('admin.posts.index'))->assertOk();
+        $this->actingAs($correspondente)->get(route('admin.review.index'))->assertForbidden();
+        $this->actingAs($correspondente)->get(route('admin.users.index'))->assertForbidden();
+        $this->actingAs($correspondente)->get(route('admin.settings.edit'))->assertForbidden();
+        $this->actingAs($correspondente)->get(route('admin.banners.index'))->assertForbidden();
+        $this->actingAs($correspondente)->get(route('admin.audit-logs.index'))->assertForbidden();
+    }
+}

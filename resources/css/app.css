@@ -1,0 +1,175 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+@theme {
+    /* Tipografia Editorial */
+    --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    --font-display: 'Plus Jakarta Sans', 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-editorial: 'Lora', Georgia, Cambria, 'Times New Roman', serif;
+
+    /* Paleta Institucional AD Teotônio Vilela */
+    --color-brand-950: #072A4A;
+    --color-brand-900: #0B3B66;
+    --color-brand-800: #135087;
+    --color-brand-600: #1E6BB8;
+    --color-brand-50: #EFF6FF;
+
+    /* Dourado Cirúrgico do Brasão */
+    --color-gold-500: #C5962C;
+    --color-gold-600: #A87D1E;
+
+    /* Superfícies & Texto */
+    --color-surface: #FFFFFF;
+    --color-surface-subtle: #F7F8FA;
+    --color-ink-900: #0F172A;
+    --color-ink-600: #475569;
+    --color-ink-400: #94A3B8;
+
+    /* Aliases de compatibilidade */
+    --color-brand-primary: #0B3B66;
+    --color-brand-secondary: #135087;
+    --color-brand-accent: #1E6BB8;
+    --color-brand-deep: #072A4A;
+}
+
+[x-cloak] {
+    display: none !important;
+}
+
+/* Scrollbar discreta da Sidebar do /admin */
+.admin-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+}
+
+.admin-scroll:hover {
+    scrollbar-color: rgba(148, 163, 184, 0.4) transparent;
+}
+
+.admin-scroll::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+}
+
+.admin-scroll::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.admin-scroll::-webkit-scrollbar-thumb {
+    background-color: transparent;
+    border-radius: 9999px;
+}
+
+.admin-scroll:hover::-webkit-scrollbar-thumb {
+    background-color: rgba(148, 163, 184, 0.4);
+}
+
+/* Selects estilizados uniformes */
+select.form-select-clean {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-position: right 0.65rem center;
+    background-repeat: no-repeat;
+    background-size: 1rem 1rem;
+    padding-right: 2.25rem;
+}
+
+/* Tipografia Editorial (Notícias, Artigos e Páginas) */
+.prose-editorial {
+    color: #1E293B;
+    font-size: 1.03125rem;
+    line-height: 1.8;
+}
+
+.prose-editorial.prose-article {
+    font-family: var(--font-editorial);
+    font-size: 1.09375rem;
+    line-height: 1.85;
+}
+
+.prose-editorial p {
+    margin-bottom: 1.15rem;
+}
+
+.prose-editorial h2 {
+    font-family: var(--font-display);
+    margin-top: 2rem;
+    margin-bottom: 0.75rem;
+    font-size: 1.375rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: #0F172A;
+}
+
+.prose-editorial h3 {
+    font-family: var(--font-display);
+    margin-top: 1.5rem;
+    margin-bottom: 0.5rem;
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: #0F172A;
+}
+
+.prose-editorial ul {
+    margin-bottom: 1.15rem;
+    list-style-type: disc;
+    padding-left: 1.5rem;
+}
+
+.prose-editorial ol {
+    margin-bottom: 1.15rem;
+    list-style-type: decimal;
+    padding-left: 1.5rem;
+}
+
+.prose-editorial li {
+    margin-bottom: 0.35rem;
+}
+
+.prose-editorial blockquote {
+    font-family: var(--font-editorial);
+    margin: 1.5rem 0;
+    border-left: 3px solid #C5962C;
+    background-color: #F7F8FA;
+    padding: 0.9rem 1.25rem;
+    font-style: italic;
+    color: #334155;
+}
+
+.prose-editorial a {
+    color: #0B3B66;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.prose-editorial a:hover {
+    color: #1E6BB8;
+}
+
+.prose-editorial img {
+    margin: 1.5rem auto;
+    border-radius: 0.5rem;
+    max-width: 100%;
+    height: auto;
+}
+
+.prose-editorial iframe {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 0.5rem;
+    margin: 1.5rem 0;
+}
+
+/* Esconde scrollbar visual no carrossel horizontal de Artigos */
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+
+.no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
