@@ -3,9 +3,27 @@
 declare(strict_types=1);
 
 return [
-    'current' => '1.1.0',
+    'current' => '1.2.0',
 
     'releases' => [
+        [
+            'version' => '1.2.0',
+            'date' => '2026-12-31',
+            'title' => 'Novo Editor Visual de Textos nas Postagens',
+            'summary' => 'Escrever e formatar notícias, artigos, missões e lições bíblicas ficou muito mais simples: agora o painel conta com um editor visual completo, sem precisar saber HTML.',
+            'added' => [
+                'Novo editor visual de textos com botões práticos para Negrito, Itálico, Subtítulos, Citação em bloco, Listas, Links e Desfazer/Refazer.',
+                'Botão "Colar Markdown / Texto" que abre uma janela simples para colar textos prontos e inseri-los já formatados na matéria.',
+                'Colagem limpa de textos trazidos do Word, Google Docs e ChatGPT, mantendo subtítulos, negritos, itálicos e citações sem sujeira visual.',
+            ],
+            'changed' => [
+                'O modo de edição em HTML ficou oculto como opção avançada, deixando a tela de postagem mais limpa para toda a equipe.',
+                'Manual da Central de Ajuda atualizado explicando o uso do novo editor visual no dia a dia.',
+            ],
+            'fixed' => [
+                'Textos antigos ou enviados sem formatação visual agora são convertidos e exibidos com segurança e boa leitura no portal público.',
+            ],
+        ],
         [
             'version' => '1.1.0',
             'date' => '2026-12-31',

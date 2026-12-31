@@ -9,6 +9,7 @@ export default defineConfig({
                 'resources/css/app.css',
                 'resources/js/app.js',
                 'resources/js/portal.js',
+                'resources/js/admin-editor.js',
             ],
             refresh: true,
         }),

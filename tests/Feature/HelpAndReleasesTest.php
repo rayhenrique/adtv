@@ -43,6 +43,7 @@ class HelpAndReleasesTest extends TestCase
                 ->assertSee('Devolvido para Ajustes')
                 ->assertSee('Perfis de Acesso e Permissões')
                 ->assertSee('Guia Completo por Módulo')
+                ->assertSee('não é preciso saber HTML')
                 ->assertSee('v'.$version);
 
             // Todos os perfis definidos em UserRole aparecem explicados

@@ -14,6 +14,7 @@
         default => 'portal.news.index',
     };
     $isEditorialRead = in_array($postType->value, ['article', 'bible_lesson'], true);
+    $renderedContent = $post->renderedContent();
     $galleryItems = $post->images->map(fn ($img) => [
         'url' => asset('storage/'.$img->image_path),
         'caption' => $img->caption ?? $post->title,
@@ -21,10 +22,10 @@
 @endphp
 
 @section('title', $post->title.' — '.($siteSettings['site_name'] ?? 'AD Teotônio Vilela'))
-@section('meta_description', $post->excerpt ?: \Illuminate\Support\Str::limit(strip_tags($post->content), 155))
+@section('meta_description', $post->excerpt ?: \Illuminate\Support\Str::limit(strip_tags($renderedContent), 155))
 @section('og_type', 'article')
 @section('og_title', $post->title)
-@section('og_description', $post->excerpt ?: \Illuminate\Support\Str::limit(strip_tags($post->content), 155))
+@section('og_description', $post->excerpt ?: \Illuminate\Support\Str::limit(strip_tags($renderedContent), 155))
 @if ($post->cover_image_path)
     @section('og_image', asset('storage/'.$post->cover_image_path))
 @endif
@@ -116,7 +117,7 @@
 
     {{-- Corpo HTML Sanitizado (tipografia Lora para artigos/lições) --}}
     <div class="prose-editorial {{ $isEditorialRead ? 'prose-article' : '' }} mt-6">
-        {!! $post->content !!}
+        {!! $renderedContent !!}
     </div>
 
     {{-- Galeria de Fotos com Lightbox Alpine.js --}}

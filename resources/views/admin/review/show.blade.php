@@ -39,7 +39,7 @@
         @endif
 
         <div class="prose-editorial">
-            {!! $post->content !!}
+            {!! $post->renderedContent() !!}
         </div>
 
         @if ($post->images->isNotEmpty())

@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Enums\PostStatus;
 use App\Enums\PostType;
+use App\Services\HtmlSanitizerService;
 use Database\Factories\PostFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -89,6 +90,11 @@ class Post extends Model
     public function images(): HasMany
     {
         return $this->hasMany(PostImage::class)->orderBy('display_order');
+    }
+
+    public function renderedContent(): string
+    {
+        return app(HtmlSanitizerService::class)->sanitize($this->content);
     }
 
     public function scopePublished(Builder $query): Builder

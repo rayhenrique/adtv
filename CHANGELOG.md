@@ -2,6 +2,17 @@
 
 Todas as alterações relevantes do **Portal Institucional e CMS AD Teotônio Vilela** são documentadas neste arquivo seguindo o formato [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o versionamento [SemVer 2.0.0](https://semver.org/lang/pt-BR/).
 
+## [1.2.0] - 2026-12-31
+
+### Adicionado
+- Editor visual Tiptap (`resources/js/admin-editor.js`, bundle Vite dedicado para o `/admin`) no formulário de postagens com barra de ferramentas (Negrito, Itálico, H2/H3, Citação em bloco, Listas, Link inline e Desfazer/Refazer).
+- Atalhos nativos de entrada Markdown (`#`, `##`, `###`, `**...**`, `*...*`, `> `, listas), colagem limpa de Word/Google Docs/ChatGPT e modal **"Colar Markdown / Texto"** (`marked`).
+- Conversão segura de Markdown puro no `HtmlSanitizerService` e método `Post::renderedContent()` para renderização segura de conteúdos legados no portal público e na fila de revisão.
+
+### Alterado
+- Modo HTML bruto mantido como opção avançada colapsada por padrão em `resources/views/admin/posts/_form.blade.php`, com sincronização bidirecional e preservação de `old('content')`.
+- Central de Ajuda (`/admin/ajuda`) atualizada no módulo de Postagens e no Guia do Correspondente orientando sobre o editor visual sem necessidade de HTML.
+
 ## [1.1.0] - 2026-12-31
 
 ### Adicionado

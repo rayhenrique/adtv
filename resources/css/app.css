@@ -173,3 +173,39 @@ select.form-select-clean {
     -ms-overflow-style: none;
     scrollbar-width: none;
 }
+
+/* Editor Visual Tiptap (Painel Admin) */
+.tiptap-editor .ProseMirror {
+    font-size: 0.9375rem;
+    line-height: 1.75;
+    color: #0F172A;
+}
+
+.tiptap-editor .ProseMirror p.is-editor-empty:first-child::before {
+    content: attr(data-placeholder);
+    float: left;
+    height: 0;
+    color: #94A3B8;
+    pointer-events: none;
+}
+
+.tiptap-editor .ProseMirror h2 {
+    margin-top: 1.25rem;
+    margin-bottom: 0.5rem;
+    font-size: 1.25rem;
+}
+
+.tiptap-editor .ProseMirror h3 {
+    margin-top: 1rem;
+    margin-bottom: 0.4rem;
+    font-size: 1.0625rem;
+}
+
+.tiptap-editor .ProseMirror blockquote {
+    margin: 1rem 0;
+    padding: 0.65rem 1rem;
+}
+
+.tiptap-editor .ProseMirror p:last-child {
+    margin-bottom: 0;
+}

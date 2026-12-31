@@ -146,7 +146,7 @@ class AdminHelpGuide
                 'number' => 2,
                 'title' => 'Postagens (Notícias, Artigos, Missões e Lições Bíblicas)',
                 'icon' => 'file-text',
-                'keywords' => 'postagens publicacoes noticias artigos missoes licoes biblicas galeria 10 fotos capa destaque',
+                'keywords' => 'postagens publicacoes noticias artigos missoes licoes biblicas editor visual html markdown word google docs chatgpt galeria 10 fotos capa destaque',
                 'purpose' => 'Centraliza toda a produção editorial do site: Notícias do campo, Artigos de colunistas, Relatórios de Missões e Lições Bíblicas, cada um exibido em sua seção própria no portal.',
                 'access_badges' => [
                     ['label' => UserRole::Admin->label(), 'color' => 'blue'],
@@ -157,11 +157,13 @@ class AdminHelpGuide
                 'steps' => [
                     'Acesse Publicações (ou Meus Envios) e clique em + Nova Publicação.',
                     'Selecione o Tipo Editorial, a Categoria, a Congregação relacionada e, no caso de Artigos, o Colunista / Autor.',
-                    'Preencha Título, Resumo / Linha Fina e o texto completo usando os botões de formatação acima do editor.',
+                    'Preencha Título, Resumo / Linha Fina e escreva diretamente no editor visual — não é preciso saber HTML: use os botões de Negrito, Itálico, Subtítulo (H2/H3), Citação, Listas, Link e Desfazer/Refazer.',
+                    'Se o texto já estiver pronto no Word, Google Docs ou ChatGPT, basta colar direto no editor (ou clicar em "Colar Markdown / Texto") para manter a formatação limpa automaticamente.',
                     'Envie uma Imagem de Capa (com pré-visualização imediata) e, se desejar, adicione até 10 fotos na Galeria de Fotos.',
                     'Defina o status (para Editores e Administradores) ou salve como Rascunho / marque o envio para a Fila de Revisão (para Correspondentes).',
                 ],
                 'tips' => [
+                    'Você não precisa saber HTML para formatar uma matéria: o editor visual cuida de tudo e o modo HTML avançado fica oculto por padrão, disponível apenas para quem realmente desejar editar código.',
                     'Cada postagem aceita no máximo 10 fotos na galeria (até 5 MB por foto). Na edição, o contador mostra exatamente quantas vagas ainda restam; basta marcar fotos antigas para remover se quiser incluir novas.',
                     'Dê preferência a fotos horizontais para a capa e sempre preencha o Resumo, pois ele aparece nos cartões do site e ao compartilhar o link no WhatsApp.',
                     'Use as opções de destaque no topo e em Últimas Notícias com moderação para manter a página inicial equilibrada.',
