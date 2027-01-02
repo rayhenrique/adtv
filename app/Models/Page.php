@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Enums\PageMenuGroup;
+use App\Services\HtmlSanitizerService;
 use Database\Factories\PageFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -46,6 +47,11 @@ class Page extends Model
     public function updatedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'updated_by');
+    }
+
+    public function renderedContent(): string
+    {
+        return app(HtmlSanitizerService::class)->sanitize($this->content);
     }
 
     public function scopePublished(Builder $query): Builder

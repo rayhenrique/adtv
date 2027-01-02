@@ -246,7 +246,7 @@
         >
             <h4 class="font-display text-base font-bold text-ink-900">3. Agenda de Eventos e TV AD / Vídeos</h4>
             <ul class="list-disc pl-5 space-y-1.5 text-sm text-ink-600 leading-relaxed">
-                <li><strong>Eventos (Agenda):</strong> Cadastre data e horário de início, congregação anfitriã (ou outro local) e resumo. Os 4 próximos eventos futuros aparecem automaticamente na página inicial com o selo de <strong>Dia e Mês</strong>.</li>
+                <li><strong>Eventos (Agenda):</strong> Cadastre data e horário de início, congregação anfitriã (ou outro local), resumo e escreva a programação completa no editor visual — sem precisar saber HTML. Os 4 próximos eventos futuros aparecem automaticamente na página inicial com o selo de <strong>Dia e Mês</strong>.</li>
                 <li><strong>TV AD / Vídeos:</strong> Os novos vídeos do canal oficial da igreja no YouTube são trazidos automaticamente de hora em hora. Você também pode clicar em <strong>Sincronizar YouTube agora</strong> ou colar o link de qualquer vídeo ou transmissão manualmente.</li>
                 <li><strong>Vídeo em destaque na página inicial:</strong> Ao clicar em <strong>Destacar</strong> em um vídeo, o sistema troca automaticamente o destaque anterior, mantendo sempre um único vídeo principal no quadro <em>TV AD Teotônio Vilela</em>.</li>
             </ul>

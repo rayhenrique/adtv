@@ -1,7 +1,11 @@
 @extends('layouts.portal')
 
+@php
+    $renderedContent = $page->renderedContent();
+@endphp
+
 @section('title', $page->title.' — '.($siteSettings['site_name'] ?? 'AD Teotônio Vilela'))
-@section('meta_description', $page->subtitle ?: \Illuminate\Support\Str::limit(strip_tags($page->content), 155))
+@section('meta_description', $page->subtitle ?: \Illuminate\Support\Str::limit(strip_tags($renderedContent), 155))
 
 @section('content')
 <article class="mx-auto max-w-3xl px-4 sm:px-6 py-8 space-y-6">
@@ -17,7 +21,7 @@
     @endif
 
     <div class="prose-editorial prose-article">
-        {!! $page->content !!}
+        {!! $renderedContent !!}
     </div>
 </article>
 @endsection

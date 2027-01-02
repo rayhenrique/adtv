@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\CongregationRequest;
 use App\Models\Congregation;
 use App\Services\AuditLogService;
+use App\Services\HtmlSanitizerService;
 use App\Services\ImageOptimizationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -18,6 +19,7 @@ use Illuminate\View\View;
 class CongregationController extends Controller
 {
     public function __construct(
+        private readonly HtmlSanitizerService $htmlSanitizer,
         private readonly ImageOptimizationService $imageOptimizer,
         private readonly AuditLogService $auditLogService,
     ) {}
@@ -42,6 +44,10 @@ class CongregationController extends Controller
     {
         $data = $request->validated();
         $data['slug'] = ! empty($data['slug']) ? Str::slug((string) $data['slug']) : Str::slug((string) $data['name']);
+        $sanitizedDescription = isset($data['description'])
+            ? $this->htmlSanitizer->sanitize((string) $data['description'])
+            : '';
+        $data['description'] = $sanitizedDescription !== '' ? $sanitizedDescription : null;
         $data['is_headquarters'] = $request->boolean('is_headquarters');
         $data['is_active'] = $request->boolean('is_active', true);
 
@@ -68,6 +74,10 @@ class CongregationController extends Controller
     {
         $data = $request->validated();
         $data['slug'] = ! empty($data['slug']) ? Str::slug((string) $data['slug']) : Str::slug((string) $data['name']);
+        $sanitizedDescription = isset($data['description'])
+            ? $this->htmlSanitizer->sanitize((string) $data['description'])
+            : '';
+        $data['description'] = $sanitizedDescription !== '' ? $sanitizedDescription : null;
         $data['is_headquarters'] = $request->boolean('is_headquarters');
         $data['is_active'] = $request->boolean('is_active');
 

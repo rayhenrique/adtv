@@ -385,4 +385,216 @@ class PortalAndAdminViewsTest extends TestCase
 
         $this->assertStringNotContainsString($draftNews->title, $searchResponse->getContent());
     }
+
+    public function test_rich_editor_component_renders_across_pages_events_congregations_and_posts(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $page = Page::factory()->create(['updated_by' => $admin->id]);
+        $event = Event::factory()->create(['created_by' => $admin->id]);
+        $congregation = Congregation::factory()->create();
+        $post = Post::factory()->create(['created_by' => $admin->id]);
+
+        foreach ([
+            route('admin.pages.create') => 'content',
+            route('admin.pages.edit', $page) => 'content',
+            route('admin.events.create') => 'description',
+            route('admin.events.edit', $event) => 'description',
+            route('admin.congregations.create') => 'description',
+            route('admin.congregations.edit', $congregation) => 'description',
+            route('admin.posts.create') => 'content',
+            route('admin.posts.edit', $post) => 'content',
+        ] as $url => $fieldName) {
+            $this->actingAs($admin)
+                ->get($url)
+                ->assertOk()
+                ->assertSee('data-rich-editor', false)
+                ->assertSee('data-rich-editor-field="'.$fieldName.'"', false)
+                ->assertSee('Colar Markdown / Texto')
+                ->assertSee('Modo HTML (avançado)')
+                ->assertSee('Desfazer')
+                ->assertSee('Refazer');
+        }
+    }
+
+    public function test_pages_sanitize_xss_and_preserve_rich_html_and_markdown_on_save_and_portal_render(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        // 1. HTML rico com tentativa de XSS
+        $richHtml = '<h2>História da Igreja</h2>'
+            .'<h3>Primeiros Passos</h3>'
+            .'<p>Fundada com <strong>propósito missionário</strong> e <em>devoção</em>. Saiba mais em <a href="https://adteotoniovilela.com.br">nosso portal</a>.</p>'
+            .'<blockquote><p>Até aqui nos ajudou o Senhor.</p></blockquote>'
+            .'<ul><li>Cultos de ensino</li><li>Evangelismo</li></ul>'
+            .'<script>alert("xss-page")</script>'
+            .'<img src="https://example.com/foto.jpg" onerror="alert(1)">'
+            .'<a href="javascript:alert(2)" onclick="alert(3)">Malicioso</a>';
+
+        $this->actingAs($admin)
+            ->post(route('admin.pages.store'), [
+                'title' => 'Nossa História Institucional',
+                'subtitle' => 'Trajetória da igreja no município',
+                'content' => $richHtml,
+                'menu_group' => 'institutional_dropdown',
+                'display_order' => 1,
+                'is_published' => true,
+            ])
+            ->assertRedirect(route('admin.pages.index'));
+
+        $page = Page::query()->where('title', 'Nossa História Institucional')->firstOrFail();
+
+        $this->assertStringContainsString('<h2>História da Igreja</h2>', $page->content);
+        $this->assertStringContainsString('<h3>Primeiros Passos</h3>', $page->content);
+        $this->assertStringContainsString('<strong>propósito missionário</strong>', $page->content);
+        $this->assertStringContainsString('<em>devoção</em>', $page->content);
+        $this->assertStringContainsString('<blockquote>', $page->content);
+        $this->assertStringContainsString('<ul><li>Cultos de ensino</li><li>Evangelismo</li></ul>', $page->content);
+        $this->assertStringContainsString('rel="noopener noreferrer"', $page->content);
+        $this->assertStringNotContainsString('<script>', $page->content);
+        $this->assertStringNotContainsString('onerror', $page->content);
+        $this->assertStringNotContainsString('onclick', $page->content);
+        $this->assertStringNotContainsString('javascript:', $page->content);
+
+        $this->get(route('portal.pages.show', $page->slug))
+            ->assertOk()
+            ->assertSee('prose-editorial', false)
+            ->assertSee('<h2>História da Igreja</h2>', false)
+            ->assertSee('<strong>propósito missionário</strong>', false)
+            ->assertSee('<blockquote>', false)
+            ->assertSee('Até aqui nos ajudou o Senhor.')
+            ->assertDontSee('<script>', false)
+            ->assertDontSee('onerror', false);
+
+        // 2. Markdown puro ao atualizar página
+        $markdown = <<<'MD'
+## Declaração de Fé
+
+Cremos na **Bíblia Sagrada** como única regra de *fé e prática*.
+
+> Lâmpada para os meus pés é a tua palavra.
+
+- Unidade da igreja
+- Serviço cristão
+MD;
+
+        $this->actingAs($admin)
+            ->put(route('admin.pages.update', $page), [
+                'title' => $page->title,
+                'subtitle' => $page->subtitle,
+                'content' => $markdown,
+                'menu_group' => 'institutional_dropdown',
+                'display_order' => 1,
+                'is_published' => true,
+            ])
+            ->assertRedirect(route('admin.pages.index'));
+
+        $page->refresh();
+
+        $this->assertStringContainsString('<h2>Declaração de Fé</h2>', $page->content);
+        $this->assertStringContainsString('<strong>Bíblia Sagrada</strong>', $page->content);
+        $this->assertStringContainsString('<em>fé e prática</em>', $page->content);
+        $this->assertStringContainsString('<blockquote>', $page->content);
+        $this->assertStringContainsString('<li>Unidade da igreja</li>', $page->content);
+
+        // 3. Conteúdo legado salvo em Markdown puro renderiza com segurança via renderedContent()
+        $legacyPage = Page::factory()->create([
+            'title' => 'Página Legada em Markdown',
+            'slug' => 'pagina-legada-em-markdown',
+            'content' => "## Diretoria Atual\n\nTexto com **destaque legado**.\n\n> Citação bíblica legada.",
+            'is_published' => true,
+            'updated_by' => $admin->id,
+        ]);
+
+        $this->get(route('portal.pages.show', $legacyPage->slug))
+            ->assertOk()
+            ->assertSee('<h2>Diretoria Atual</h2>', false)
+            ->assertSee('<strong>destaque legado</strong>', false)
+            ->assertSee('<blockquote>', false)
+            ->assertDontSee('## Diretoria Atual');
+    }
+
+    public function test_events_and_congregations_sanitize_xss_and_preserve_rich_formatting_and_markdown(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $editor = User::factory()->editor()->create();
+
+        // 1. Evento com HTML rico + XSS
+        $eventHtml = '<h2>Programação do Congresso</h2>'
+            .'<p>Participação especial de <strong>toda a juventude</strong>.</p>'
+            .'<blockquote><p>Lembra-te do teu Criador nos dias da tua mocidade.</p></blockquote>'
+            .'<ol><li>Abertura às 19h</li><li>Palavra principal</li></ol>'
+            .'<script>alert("xss-event")</script>'
+            .'<a href="javascript:alert(1)" onclick="alert(2)">Link malicioso</a>';
+
+        $this->actingAs($editor)
+            ->post(route('admin.events.store'), [
+                'title' => 'Congresso de Jovens Formatado',
+                'excerpt' => 'Três noites de adoração e Palavra.',
+                'description' => $eventHtml,
+                'starts_at' => now()->addDays(10)->format('Y-m-d\TH:i'),
+                'location_name' => 'Templo Sede',
+                'is_published' => true,
+            ])
+            ->assertRedirect(route('admin.events.index'));
+
+        $event = Event::query()->where('title', 'Congresso de Jovens Formatado')->firstOrFail();
+
+        $this->assertStringContainsString('<h2>Programação do Congresso</h2>', (string) $event->description);
+        $this->assertStringContainsString('<strong>toda a juventude</strong>', (string) $event->description);
+        $this->assertStringContainsString('<blockquote>', (string) $event->description);
+        $this->assertStringContainsString('<ol><li>Abertura às 19h</li><li>Palavra principal</li></ol>', (string) $event->description);
+        $this->assertStringNotContainsString('<script>', (string) $event->description);
+        $this->assertStringNotContainsString('javascript:', (string) $event->description);
+        $this->assertStringNotContainsString('onclick', (string) $event->description);
+
+        $this->get(route('portal.events.show', $event->slug))
+            ->assertOk()
+            ->assertSee('prose-editorial', false)
+            ->assertSee('<h2>Programação do Congresso</h2>', false)
+            ->assertSee('<strong>toda a juventude</strong>', false)
+            ->assertSee('<blockquote>', false)
+            ->assertDontSee('<script>', false);
+
+        // 2. Evento atualizado com Markdown puro
+        $this->actingAs($editor)
+            ->put(route('admin.events.update', $event), [
+                'title' => $event->title,
+                'excerpt' => $event->excerpt,
+                'description' => "## Avisos Importantes\n\nTraga **sua Bíblia**.\n\n> Entrada franca para toda a família.",
+                'starts_at' => $event->starts_at->format('Y-m-d\TH:i'),
+                'location_name' => 'Templo Sede',
+                'is_published' => true,
+            ])
+            ->assertRedirect(route('admin.events.index'));
+
+        $event->refresh();
+
+        $this->assertStringContainsString('<h2>Avisos Importantes</h2>', (string) $event->description);
+        $this->assertStringContainsString('<strong>sua Bíblia</strong>', (string) $event->description);
+        $this->assertStringContainsString('<blockquote>', (string) $event->description);
+
+        // 3. Congregação com descrição em Markdown + tentativa de XSS sanitizada e renderizada com prose-editorial
+        $this->actingAs($admin)
+            ->post(route('admin.congregations.store'), [
+                'name' => 'Congregação Jardim das Oliveiras',
+                'neighborhood' => 'Jardim das Oliveiras',
+                'address' => 'Rua Principal, 120',
+                'description' => '<h2>Sobre a Congregação</h2><p>Atuação em <strong>evangelismo local</strong>.</p><script>alert(1)</script>',
+                'is_active' => true,
+            ])
+            ->assertRedirect(route('admin.congregations.index'));
+
+        $congregation = Congregation::query()->where('name', 'Congregação Jardim das Oliveiras')->firstOrFail();
+
+        $this->assertStringContainsString('<h2>Sobre a Congregação</h2>', (string) $congregation->description);
+        $this->assertStringContainsString('<strong>evangelismo local</strong>', (string) $congregation->description);
+        $this->assertStringNotContainsString('<script>', (string) $congregation->description);
+
+        $this->get(route('portal.congregations.show', $congregation->slug))
+            ->assertOk()
+            ->assertSee('prose-editorial', false)
+            ->assertSee('<h2>Sobre a Congregação</h2>', false)
+            ->assertSee('<strong>evangelismo local</strong>', false)
+            ->assertDontSee('<script>', false);
+    }
 }

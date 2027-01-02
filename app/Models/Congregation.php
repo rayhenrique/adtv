@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Services\HtmlSanitizerService;
 use Database\Factories\CongregationFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -60,6 +61,11 @@ class Congregation extends Model
     public function events(): HasMany
     {
         return $this->hasMany(Event::class);
+    }
+
+    public function renderedDescription(): string
+    {
+        return app(HtmlSanitizerService::class)->sanitize($this->description);
     }
 
     public function scopeActive(Builder $query): Builder

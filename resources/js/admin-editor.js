@@ -7,6 +7,8 @@ const MARKDOWN_HINT_REGEX = /(?:^|\n)\s{0,3}(?:#{1,6}\s+\S|>\s+\S|(?:[-*+]|\d+\.
 const HTML_TAG_REGEX = /<\/?[a-z][a-z0-9]*(?:\s[^>]*)?\/?>/i;
 const ALLOWED_LINK_PROTOCOLS = ['http:', 'https:', 'mailto:', 'tel:'];
 
+const mountedEditors = new WeakMap();
+
 const SingleHashHeading = Extension.create({
     name: 'singleHashHeading',
     addInputRules() {
@@ -160,8 +162,72 @@ function prepareInitialContent(rawContent) {
     return trimmed;
 }
 
-function mountPostRichEditor(element, options = {}) {
+function enableDialogLightDismiss(dialog) {
+    if (!dialog || 'closedBy' in HTMLDialogElement.prototype || dialog.dataset.lightDismissBound === 'true') {
+        return;
+    }
+
+    dialog.dataset.lightDismissBound = 'true';
+
+    const isOutside = (event) => {
+        const rect = dialog.getBoundingClientRect();
+        return (
+            event.clientX < rect.left
+            || event.clientX > rect.right
+            || event.clientY < rect.top
+            || event.clientY > rect.bottom
+        );
+    };
+
+    let pressedOutside = false;
+
+    dialog.addEventListener('pointerdown', (event) => {
+        pressedOutside = isOutside(event);
+    });
+
+    dialog.addEventListener('pointerup', (event) => {
+        if (pressedOutside && isOutside(event)) {
+            dialog.close();
+        }
+        pressedOutside = false;
+    });
+}
+
+function mountRichEditor(element, options = {}) {
+    if (!element) {
+        return null;
+    }
+
+    if (mountedEditors.has(element)) {
+        return mountedEditors.get(element);
+    }
+
+    const container = element.closest('[data-rich-editor]');
+    const placeholder = options.placeholder
+        ?? element.dataset.richEditorPlaceholder
+        ?? container?.dataset.richEditorPlaceholder
+        ?? 'Escreva o conteúdo aqui...';
+    const ariaLabel = options.ariaLabel
+        ?? element.dataset.richEditorAriaLabel
+        ?? container?.dataset.richEditorAriaLabel
+        ?? 'Conteúdo formatado';
+    const minHeightClass = options.minHeight
+        ?? element.dataset.richEditorMinHeight
+        ?? container?.dataset.richEditorMinHeight
+        ?? 'min-h-[260px]';
+    const isRequired = options.required
+        ?? (element.dataset.richEditorRequired === 'true' || container?.dataset.richEditorRequired === 'true');
+
     let editor = null;
+
+    const editorAttributes = {
+        class: `prose-editorial focus:outline-none ${minHeightClass} px-4 py-3.5 text-sm leading-relaxed text-ink-900`,
+        'aria-label': ariaLabel,
+    };
+
+    if (isRequired) {
+        editorAttributes['aria-required'] = 'true';
+    }
 
     editor = new Editor({
         element,
@@ -189,14 +255,11 @@ function mountPostRichEditor(element, options = {}) {
             }),
             SingleHashHeading,
             Placeholder.configure({
-                placeholder: options.placeholder ?? 'Escreva o conteúdo da publicação aqui...',
+                placeholder,
             }),
         ],
         editorProps: {
-            attributes: {
-                class: 'prose-editorial focus:outline-none min-h-[280px] px-4 py-3.5 text-sm leading-relaxed text-ink-900',
-                'aria-label': 'Conteúdo da publicação',
-            },
+            attributes: editorAttributes,
             transformPastedHTML(html) {
                 return cleanHtmlForEditor(html);
             },
@@ -231,7 +294,12 @@ function mountPostRichEditor(element, options = {}) {
                 options.onStateChange(current);
             }
         },
+        onDestroy() {
+            mountedEditors.delete(element);
+        },
     });
+
+    mountedEditors.set(element, editor);
 
     if (typeof options.onStateChange === 'function') {
         options.onStateChange(editor);
@@ -244,12 +312,60 @@ function mountPostRichEditor(element, options = {}) {
     return editor;
 }
 
-window.PostRichEditor = {
-    mount: mountPostRichEditor,
+function initAllRichEditors(root = document) {
+    if (!root || typeof root.querySelectorAll !== 'function') {
+        return [];
+    }
+
+    const instances = [];
+
+    root.querySelectorAll('[data-rich-editor]').forEach((container) => {
+        if (container.dataset.richEditorManaged === 'alpine') {
+            return;
+        }
+
+        const surface = container.querySelector('[data-rich-editor-surface]');
+        const input = container.querySelector('[data-rich-editor-input]');
+
+        if (!surface || mountedEditors.has(surface)) {
+            return;
+        }
+
+        const editor = mountRichEditor(surface, {
+            initialContent: input?.value ?? '',
+            onUpdate: (html) => {
+                if (input) {
+                    input.value = html;
+                }
+            },
+        });
+
+        if (editor) {
+            instances.push(editor);
+        }
+    });
+
+    return instances;
+}
+
+const AdminRichEditorApi = {
+    mount: mountRichEditor,
+    initAll: initAllRichEditors,
     markdownToCleanHtml,
     cleanHtml: cleanHtmlForEditor,
     normalizeLinkUrl,
     isSafeLinkUrl,
+    enableDialogLightDismiss,
 };
 
+window.AdminRichEditor = AdminRichEditorApi;
+window.PostRichEditor = AdminRichEditorApi;
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => initAllRichEditors(document), { once: true });
+} else {
+    initAllRichEditors(document);
+}
+
+window.dispatchEvent(new CustomEvent('admin-rich-editor:ready'));
 window.dispatchEvent(new CustomEvent('post-rich-editor:ready'));

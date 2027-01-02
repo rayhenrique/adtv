@@ -9,10 +9,14 @@
     <div class="lg:col-span-8 rounded-lg border border-slate-200 bg-white p-5 space-y-4">
         <x-ui.input label="Título do Evento" name="title" required />
         <x-ui.input label="Resumo curto" name="excerpt" />
-        <div>
-            <label for="description" class="block text-xs font-semibold text-ink-600">Descrição completa</label>
-            <textarea id="description" name="description" rows="6" class="mt-1 block w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-ink-900">{{ old('description') }}</textarea>
-        </div>
+        <x-admin.rich-editor
+            name="description"
+            label="Descrição completa"
+            :value="old('description', '')"
+            rows="8"
+            min-height="min-h-[220px]"
+            placeholder="Descreva a programação, preletores, horários especiais e orientações do evento..."
+        />
         <x-ui.input label="Link Externo (inscrição ou transmissão)" name="external_url" type="url" />
     </div>
 

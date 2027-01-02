@@ -9,10 +9,14 @@
     <div class="lg:col-span-8 rounded-lg border border-slate-200 bg-white p-5 space-y-4">
         <x-ui.input label="Título" name="title" required />
         <x-ui.input label="Subtítulo" name="subtitle" />
-        <div>
-            <label for="content" class="block text-xs font-semibold text-ink-600">Conteúdo HTML <span class="text-rose-600">*</span></label>
-            <textarea id="content" name="content" rows="12" required class="mt-1 block w-full rounded-md border border-slate-300 px-3 py-2 font-mono text-xs sm:text-sm text-ink-900">{{ old('content', '<p></p>') }}</textarea>
-        </div>
+        <x-admin.rich-editor
+            name="content"
+            label="Conteúdo"
+            :value="old('content', '')"
+            :required="true"
+            min-height="min-h-[280px]"
+            placeholder="Escreva o conteúdo da página institucional aqui... Você pode usar os botões acima ou colar do Word, Google Docs e ChatGPT."
+        />
     </div>
 
     <div class="lg:col-span-4 space-y-5">

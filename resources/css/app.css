@@ -209,3 +209,13 @@ select.form-select-clean {
 .tiptap-editor .ProseMirror p:last-child {
     margin-bottom: 0;
 }
+
+/* Impede rolagem da página por trás de modais nativos <dialog> */
+dialog:modal {
+    overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+}

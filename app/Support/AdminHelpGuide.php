@@ -223,7 +223,7 @@ class AdminHelpGuide
                 'number' => 5,
                 'title' => 'Eventos (Agenda)',
                 'icon' => 'calendar',
-                'keywords' => 'eventos agenda congresso culto cartaz arte medidas 1080 1350 1200 675',
+                'keywords' => 'eventos agenda congresso culto cartaz arte medidas 1080 1350 1200 675 editor visual formatacao negrito subtitulo citacao markdown',
                 'purpose' => 'Divulga a programação da igreja (congressos, cultos especiais, seminários, batismos e festividades), destacando automaticamente os próximos eventos na página inicial.',
                 'access_badges' => [
                     ['label' => UserRole::Admin->label(), 'color' => 'blue'],
@@ -232,11 +232,12 @@ class AdminHelpGuide
                 'access_note' => 'Administradores e Editores podem cadastrar, editar e publicar eventos.',
                 'steps' => [
                     'Abra Eventos (Agenda) e clique em + Novo Evento.',
-                    'Informe Título, resumo curto, descrição completa e, se houver, um link externo de inscrição ou transmissão.',
-                    'Defina data e horário de início (e término, se aplicável), escolha a congregação anfitriã ou preencha um local alternativo.',
+                    'Informe Título, resumo curto e escreva a descrição completa usando o editor visual amigável — sem precisar saber HTML: destaque horários com Negrito, organize blocos com Subtítulos, Listas e Citações, ou cole textos prontos do Word, Google Docs e ChatGPT.',
+                    'Se houver, informe um link externo de inscrição ou transmissão, defina data e horário de início (e término, se aplicável) e escolha a congregação anfitriã ou um local alternativo.',
                     'Envie o Cartaz / Arte do evento seguindo o guia de medidas exibido abaixo do campo, marque como Publicado e salve.',
                 ],
                 'tips' => [
+                    'Você não precisa saber HTML para deixar a página do evento bem organizada: o editor visual formata tudo automaticamente e aceita colar textos prontos ou usar o botão "Colar Markdown / Texto".',
                     'Medidas recomendadas para a arte/cartaz: 1080 × 1350 px (vertical 4:5, padrão Instagram) ou 1080 × 1080 px (quadrado). Para formato horizontal, use 1200 × 675 px (16:9).',
                     'Mantenha título, data e local bem centralizados na arte para não cortar no celular e prefira arquivos em PNG (artes com texto) ou JPG (fotos) abaixo de 2 MB.',
                     'Os 4 próximos eventos futuros aparecem automaticamente na página inicial; eventos passados permanecem organizados na página completa de Eventos.',
@@ -294,7 +295,7 @@ class AdminHelpGuide
                 'number' => 8,
                 'title' => 'Congregações',
                 'icon' => 'map-pin',
-                'keywords' => 'congregacoes templo sede bairro endereco dirigente pastor horarios cultos mapa',
+                'keywords' => 'congregacoes templo sede bairro endereco dirigente pastor horarios cultos mapa historico descricao editor visual',
                 'purpose' => 'Mantém o cadastro oficial do Templo Sede e de todas as congregações do campo, criando automaticamente uma página individual para cada congregação no portal.',
                 'access_badges' => [
                     ['label' => UserRole::Admin->label(), 'color' => 'blue'],
@@ -304,7 +305,8 @@ class AdminHelpGuide
                 'access_note' => 'Somente Administradores podem criar, editar ou remover congregações. Editores e Correspondentes podem consultar a listagem.',
                 'steps' => [
                     'Acesse Congregações e clique em + Nova Congregação (ou Editar em uma existente).',
-                    'Preencha nome da congregação, bairro, endereço completo, pastor ou dirigente, telefone, horários de cultos e link do Google Maps.',
+                    'Preencha nome da congregação, bairro, endereço completo, pastor ou dirigente, telefone, horários de cultos (um por linha) e link do Google Maps.',
+                    'No campo Histórico / Descrição da Congregação, utilize o editor visual amigável para apresentar a igreja, departamentos e atividades com subtítulos, listas e destaques sem precisar saber HTML.',
                     'Envie uma foto atualizada da fachada, informe se é o Templo Sede, defina a ordem de exibição e mantenha como Ativa.',
                 ],
                 'tips' => [
@@ -317,7 +319,7 @@ class AdminHelpGuide
                 'number' => 9,
                 'title' => 'Páginas Institucionais',
                 'icon' => 'file',
-                'keywords' => 'paginas institucionais historico cremos diretoria pastores departamentos lgpd menu rodape',
+                'keywords' => 'paginas institucionais historico cremos diretoria pastores departamentos lgpd menu rodape editor visual formatacao markdown html',
                 'purpose' => 'Permite gerenciar páginas fixas da igreja — como Histórico, Cremos, Diretoria, Galeria de Pastores, Departamentos e Política de Privacidade (LGPD).',
                 'access_badges' => [
                     ['label' => UserRole::Admin->label(), 'color' => 'blue'],
@@ -325,12 +327,14 @@ class AdminHelpGuide
                 'access_note' => 'Módulo exclusivo do Administrador.',
                 'steps' => [
                     'Acesse Páginas Institucionais e clique em Editar na página desejada ou em + Nova Página.',
-                    'Atualize título, subtítulo, imagem de cabeçalho (opcional) e o texto completo.',
+                    'Atualize título, subtítulo, imagem de cabeçalho (opcional) e escreva o texto completo no editor visual — sem precisar saber HTML: use os botões de Negrito, Itálico, Subtítulos, Citação, Listas, Link e Desfazer/Refazer.',
+                    'Se o texto institucional já estiver pronto no Word, Google Docs ou ChatGPT, basta colar direto no editor ou usar o botão "Colar Markdown / Texto" para preservar a formatação limpa.',
                     'Escolha onde a página aparecerá: no menu superior (AD Teotônio Vilela), no rodapé do site ou como página avulsa acessível por link direto.',
                     'Defina a ordem de exibição, mantenha marcada como Publicada e salve.',
                 ],
                 'tips' => [
-                    'Organize textos longos com subtítulos para facilitar a leitura no celular.',
+                    'Você não precisa saber HTML para editar páginas institucionais: o editor visual cuida da formatação e o modo HTML avançado fica recolhido por padrão, disponível apenas para ajustes pontuais.',
+                    'Organize textos longos com subtítulos, listas e citações para facilitar a leitura no celular.',
                     'Sempre que trocar a diretoria ou atualizar departamentos, revise as páginas institucionais correspondentes para manter o portal fiel à realidade da igreja.',
                 ],
             ],

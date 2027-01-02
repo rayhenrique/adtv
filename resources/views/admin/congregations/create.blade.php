@@ -21,10 +21,14 @@
             <label for="service_schedule" class="block text-xs font-semibold text-ink-600">Horários de Cultos (um por linha)</label>
             <textarea id="service_schedule" name="service_schedule" rows="4" class="mt-1 block w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-ink-900">{{ old('service_schedule') }}</textarea>
         </div>
-        <div>
-            <label for="description" class="block text-xs font-semibold text-ink-600">Descrição</label>
-            <textarea id="description" name="description" rows="3" class="mt-1 block w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-ink-900">{{ old('description') }}</textarea>
-        </div>
+        <x-admin.rich-editor
+            name="description"
+            label="Histórico / Descrição da Congregação"
+            :value="old('description', '')"
+            rows="6"
+            min-height="min-h-[180px]"
+            placeholder="Conte um pouco da história, departamentos e atividades da congregação..."
+        />
     </div>
 
     <div class="lg:col-span-4 space-y-5">

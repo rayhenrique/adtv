@@ -33,7 +33,7 @@ class CongregationRequest extends FormRequest
             'service_schedule' => ['nullable', 'string', 'max:2000'],
             'maps_url' => ['nullable', 'url', 'max:500'],
             'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
-            'description' => ['nullable', 'string', 'max:4000'],
+            'description' => ['nullable', 'string', 'max:10000'],
             'is_headquarters' => ['nullable', 'boolean'],
             'is_active' => ['nullable', 'boolean'],
             'display_order' => ['nullable', 'integer', 'min:0'],

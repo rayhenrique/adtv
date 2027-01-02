@@ -50,7 +50,10 @@ class EventController extends Controller
     {
         $data = $request->validated();
         $data['slug'] = ! empty($data['slug']) ? Str::slug((string) $data['slug']) : Str::slug((string) $data['title']);
-        $data['description'] = isset($data['description']) ? $this->htmlSanitizer->sanitize((string) $data['description']) : null;
+        $sanitizedDescription = isset($data['description'])
+            ? $this->htmlSanitizer->sanitize((string) $data['description'])
+            : '';
+        $data['description'] = $sanitizedDescription !== '' ? $sanitizedDescription : null;
         $data['is_published'] = $request->boolean('is_published', true);
         $data['created_by'] = $request->user()->getKey();
 
@@ -80,7 +83,10 @@ class EventController extends Controller
     {
         $data = $request->validated();
         $data['slug'] = ! empty($data['slug']) ? Str::slug((string) $data['slug']) : Str::slug((string) $data['title']);
-        $data['description'] = isset($data['description']) ? $this->htmlSanitizer->sanitize((string) $data['description']) : null;
+        $sanitizedDescription = isset($data['description'])
+            ? $this->htmlSanitizer->sanitize((string) $data['description'])
+            : '';
+        $data['description'] = $sanitizedDescription !== '' ? $sanitizedDescription : null;
         $data['is_published'] = $request->boolean('is_published');
 
         if ($request->hasFile('cover_image')) {

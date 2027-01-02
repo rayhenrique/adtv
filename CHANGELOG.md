@@ -2,6 +2,22 @@
 
 Todas as alterações relevantes do **Portal Institucional e CMS AD Teotônio Vilela** são documentadas neste arquivo seguindo o formato [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o versionamento [SemVer 2.0.0](https://semver.org/lang/pt-BR/).
 
+## [1.4.0] - 2027-01-01
+
+### Adicionado
+- Componente Blade reutilizável `<x-admin.rich-editor />` (`resources/views/components/admin/rich-editor.blade.php`) encapsulando o editor visual Tiptap, barra de formatação, link inline, modal nativo `<dialog>` **"Colar Markdown / Texto"**, modo HTML avançado recolhido por padrão e carregamento único do script via `@pushOnce('scripts')`.
+- Suporte a múltiplas instâncias independentes em `resources/js/admin-editor.js` baseado em atributos `data-rich-editor` e `WeakMap` (eliminando IDs fixos), mantendo alias de compatibilidade `window.PostRichEditor` junto a `window.AdminRichEditor`.
+- Métodos `Page::renderedContent()`, `Event::renderedDescription()` e `Congregation::renderedDescription()` para sanitização e conversão segura de Markdown/HTML na renderização pública.
+
+### Alterado
+- Refatorado `resources/views/admin/posts/_form.blade.php` para usar `<x-admin.rich-editor />` preservando todas as funcionalidades existentes.
+- Padronizado `<x-admin.rich-editor />` em Páginas Institucionais (`admin/pages/create.blade.php` e `edit.blade.php`), Eventos (`admin/events/create.blade.php` e `edit.blade.php`) e histórico/descrição de Congregações (`admin/congregations/create.blade.php` e `edit.blade.php`), mantendo campos curtos em texto simples.
+- Aplicada sanitização server-side via `HtmlSanitizerService` no `CongregationController` e normalização de descrições vazias no `EventController` e `CongregationController`; renderização pública padronizada com `.prose-editorial` em `portal/pages/show.blade.php`, `portal/events/show.blade.php` e `portal/congregations/show.blade.php`.
+- Central de Ajuda (`AdminHelpGuide` e `admin/help/index.blade.php`) atualizada para documentar o editor visual em Eventos, Congregações e Páginas Institucionais.
+
+### Corrigido
+- Remoção do valor inicial `<p></p>` em `admin/pages/create.blade.php` e normalização de conteúdos vazios após sanitização em Eventos e Congregações, evitando renderização de blocos vazios no portal.
+
 ## [1.3.0] - 2026-12-31
 
 ### Adicionado

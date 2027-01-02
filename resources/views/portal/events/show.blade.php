@@ -1,6 +1,13 @@
 @extends('layouts.portal')
 
+@php
+    $renderedDescription = $event->renderedDescription();
+@endphp
+
 @section('title', $event->title.' — Eventos — '.($siteSettings['site_name'] ?? 'AD Teotônio Vilela'))
+@if ($event->excerpt || $renderedDescription !== '')
+    @section('meta_description', $event->excerpt ?: \Illuminate\Support\Str::limit(strip_tags($renderedDescription), 155))
+@endif
 
 @section('content')
 <article class="mx-auto max-w-3xl px-4 sm:px-6 py-8 space-y-6">
@@ -47,9 +54,9 @@
             </div>
         </dl>
 
-        @if ($event->description)
+        @if ($renderedDescription !== '')
             <div class="prose-editorial">
-                {!! $event->description !!}
+                {!! $renderedDescription !!}
             </div>
         @endif
 

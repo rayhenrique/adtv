@@ -3,9 +3,26 @@
 declare(strict_types=1);
 
 return [
-    'current' => '1.3.0',
+    'current' => '1.4.0',
 
     'releases' => [
+        [
+            'version' => '1.4.0',
+            'date' => '2027-01-01',
+            'title' => 'Editor Visual Padronizado em Páginas, Eventos e Congregações',
+            'summary' => 'O mesmo editor visual amigável das postagens agora está disponível em Páginas Institucionais, Eventos e no histórico das Congregações, deixando todo o painel mais simples e o portal com leitura padronizada.',
+            'added' => [
+                'Editor visual de textos liberado também em Páginas Institucionais, na descrição completa de Eventos e no histórico/descrição das Congregações, com botões para Negrito, Itálico, Subtítulos, Citação, Listas, Links e Desfazer/Refazer.',
+                'Colagem limpa de textos trazidos do Word, Google Docs e ChatGPT e botão "Colar Markdown / Texto" disponíveis em todas essas telas, sem precisar saber HTML.',
+            ],
+            'changed' => [
+                'Páginas Institucionais, Eventos e Congregações agora exibem subtítulos, negrito, listas e citações bíblicas com o mesmo padrão visual editorial das notícias e artigos no portal público.',
+                'Manual da Central de Ajuda atualizado nos módulos de Eventos, Congregações e Páginas Institucionais explicando o uso do editor visual.',
+            ],
+            'fixed' => [
+                'Textos antigos ou salvos sem formatação visual em Páginas, Eventos e Congregações agora são exibidos com segurança e boa leitura no portal.',
+            ],
+        ],
         [
             'version' => '1.3.0',
             'date' => '2026-12-31',

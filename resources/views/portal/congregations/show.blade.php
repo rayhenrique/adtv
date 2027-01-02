@@ -1,5 +1,9 @@
 @extends('layouts.portal')
 
+@php
+    $renderedDescription = $congregation->renderedDescription();
+@endphp
+
 @section('title', $congregation->name.' — '.($siteSettings['site_name'] ?? 'AD Teotônio Vilela'))
 
 @section('content')
@@ -58,8 +62,10 @@
                 </div>
             @endif
 
-            @if ($congregation->description)
-                <p class="text-sm text-ink-600 leading-relaxed">{{ $congregation->description }}</p>
+            @if ($renderedDescription !== '')
+                <div class="prose-editorial">
+                    {!! $renderedDescription !!}
+                </div>
             @endif
 
             <div class="flex flex-wrap gap-2.5 pt-2">
